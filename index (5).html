@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>열여덟 해의 새벽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@400;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 무게감 있는 역사 그래픽 노블, 담담한 1인칭 내레이션
+   IDEA: 책상 위에 펼쳐 둔 두 권짜리 실제 만화책 — 종이를 넘기듯 넘김
+   PICTURE: 컷마다 2.5D 도트 장면(아이소메트릭 건물·군중), 살짝 움직임
+   COLOUR and TYPE: 종이 #f4eedf, 먹색 #111, 함성의 붉은색 #c0221b, 1권 붉은 표지 · 2권 녹색 표지 / 나눔명조 + 블랙한산스
+   LAYOUT: 넓으면 양면 펼침, 좁으면 한 쪽씩; 스와이프·탭·화살표, 목차로 바로가기 */
+:root{--ink:#111;--red:#c0221b;--paper:#f4eedf;color-scheme:light}
+/* 화면 단위 레이아웃: 책 너비 97%, 높이는 하단 조작 바만 빼고 전부 */
+body{--bar:40px;--vg:max(3px,.8vh);--avw:97vw;--avh:calc(100vh - var(--bar) - var(--vg)*2)}
+@supports (height:100dvh){body{--avw:97dvw;--avh:calc(100dvh - var(--bar) - var(--vg)*2)}}
+body.imm{--bar:0px;--avh:calc(100vh - var(--vg)*2)}
+@supports (height:100dvh){body.imm{--avh:calc(100dvh - var(--vg)*2)}}
+body.spread{--n:2;--pw:min(calc(var(--avw)/2),calc(var(--avh)/.95));--ph:var(--avh)}
+body.single{--n:1;--pw:min(var(--avw),calc(var(--avh)/1.05));--ph:var(--avh)}
+body{--u:min(var(--pw),calc(var(--ph)/1.3))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 40%,#3a302a,#1b1613 75%);color:#eadfc8;font:16px/1.5 'Nanum Myeongjo',serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:var(--vg);gap:var(--vg);height:100vh;height:100dvh;-webkit-user-select:none;user-select:none}
+#book{position:relative;flex:none;width:calc(var(--pw)*var(--n));height:var(--ph);perspective:2400px;touch-action:pan-y;cursor:pointer;filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.slot,.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph)}
+.leaf{transform-style:preserve-3d;transition:transform .72s cubic-bezier(.35,.1,.2,1),opacity .72s;z-index:5}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.bk{transform:rotateY(180deg)}
+.page{--k:1;position:absolute;inset:0;background:var(--paper);background-image:radial-gradient(rgba(120,95,60,.07) 1px,transparent 1px);background-size:5px 5px;padding:5.5% 5.5% 8.5%;display:flex;flex-direction:column;gap:2.4%;color:var(--ink);overflow:hidden}
+.page.blank{background:none}
+.page.L::after,.page.R::after{content:'';position:absolute;inset:0;pointer-events:none}
+.page.L::after{background:linear-gradient(to left,rgba(60,40,20,.28),transparent 9%)}
+.page.R::after{background:linear-gradient(to right,rgba(60,40,20,.28),transparent 9%)}
+.pn{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;border:3px solid var(--ink);background:#fff;box-shadow:4px 4px 0 rgba(0,0,0,.12)}
+.ab{position:relative;flex:1 1 0;min-height:30%;overflow:hidden;background:#111;container-type:size}
+.art{position:absolute;left:calc((100cqw - max(100cqw,100cqh*5/3))*.5);top:calc((100cqh - max(60cqw,100cqh))*.72);width:max(100cqw,calc(100cqh*5/3));aspect-ratio:5/3}
+.art canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.tx{flex:none;display:flex;flex-direction:column;gap:.45em;padding:.6em .7em .7em;border-top:3px solid var(--ink);background:var(--paper);font-size:calc(max(12px,var(--u)*.034)*var(--k))}
+.cap{background:#fff3bf;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:.3em .6em;font-weight:800;line-height:1.55;word-break:keep-all}
+.cap p{margin:0}.cap p+p{margin-top:.25em}
+.cap.big{font:1.45em/1.2 'Black Han Sans',sans-serif;background:var(--ink);color:#fff3bf;box-shadow:2px 2px 0 var(--red);align-self:flex-start;padding:.25em .5em}
+.bub{position:relative;background:#fff;border:2px solid var(--ink);border-radius:1em;padding:.35em .75em;font-weight:800;line-height:1.5;max-width:88%;word-break:keep-all}
+.bub.ot{align-self:flex-start;margin-left:.7em}.bub.me{align-self:flex-end;margin-right:.7em;background:#e9f0fb}
+.bub::before{content:'';position:absolute;top:.5em;width:.7em;height:.7em;background:inherit;border:2px solid var(--ink);transform:rotate(45deg)}
+.bub.ot::before{left:-.45em;border-top:0;border-right:0}.bub.me::before{right:-.45em;border-bottom:0;border-left:0}
+.sg{position:absolute;transform:translate(-50%,-50%);font:max(8px,calc(var(--u)*.028))/1 'Black Han Sans',sans-serif;color:var(--red);white-space:nowrap;z-index:1}
+.sg.lb{color:#fff;background:rgba(10,10,10,.78);padding:.25em .45em}
+.sg.ban{color:#fff3bf}
+.sg.head{color:#111;font-size:max(11px,calc(var(--u)*.045))}
+.sg.bub{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:50%;padding:.35em .7em;font-size:max(12px,calc(var(--u)*.04))}
+.sg.sfx{font-size:max(26px,calc(var(--u)*.1));color:#fff1a8;-webkit-text-stroke:2px #111;transform:translate(-50%,-50%) rotate(-10deg);animation:bang 2.4s steps(1) infinite}
+.sg.stamp{border:3px solid var(--red);padding:.12em .35em;font-size:max(14px,calc(var(--u)*.055));transform:translate(-50%,-50%) rotate(-14deg);background:rgba(233,227,211,.7)}
+@keyframes bang{0%,62%{opacity:0}63%,100%{opacity:1}}
+.tag{position:absolute;top:5%;left:4%;z-index:2;background:var(--red);color:#fff;font:max(10px,calc(var(--u)*.028))/1.2 'Black Han Sans',sans-serif;padding:.3em .55em;border:2px solid var(--ink)}
+.folio{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:max(10px,calc(var(--u)*.025));color:#7a6e58;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8%}
+/* cover */
+.page.cover{background:var(--cv);background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.07) 0 2px,transparent 2px 5px);color:#efcf86;padding:8% 8% 9%;gap:3.5%}
+.page.cover::before{content:'';position:absolute;inset:3.5%;border:2px solid #c9a24f;pointer-events:none}
+.cv-top{text-align:center;font-size:max(11px,calc(var(--u)*.032));letter-spacing:.3em;color:#e6c27a}
+.cover .ab{flex:1.3;border:3px solid #c9a24f}
+.cv-title{text-align:center;font:max(24px,calc(var(--u)*.095))/1.12 'Black Han Sans',sans-serif;color:#f6dc98;text-shadow:3px 3px 0 rgba(0,0,0,.45);text-wrap:balance}
+.cv-sub{text-align:center;font:800 max(12px,calc(var(--u)*.036))/1.4 'Nanum Myeongjo',serif;letter-spacing:.15em}
+/* chapter + text pages */
+.page.chap{justify-content:center;align-items:center;text-align:center;gap:4.5%}
+.ch-no{font:max(48px,calc(var(--u)*.18))/1 'Black Han Sans',sans-serif;color:var(--red)}
+.ch-t{font:800 max(20px,calc(var(--u)*.07))/1.3 'Nanum Myeongjo',serif;text-wrap:balance;word-break:keep-all}
+.rule{width:30%;height:3px;background:var(--ink);box-shadow:0 6px 0 var(--ink)}
+.ch-s{font-size:max(13px,calc(var(--u)*.036));color:#5a4f3d;letter-spacing:.15em}
+.ch-vol{font-size:max(11px,calc(var(--u)*.03));color:#8a7e66;letter-spacing:.2em}
+.page.text{font-size:calc(max(12px,var(--u)*.034)*var(--k));line-height:1.6;gap:.5em;padding-top:8%}
+.page.text h2{margin:0 0 .3em;font:1.55em/1.15 'Black Han Sans',sans-serif;color:var(--red);border-bottom:3px solid var(--ink);padding-bottom:.25em}
+.page.text h3{margin:.5em 0 0;font:1.08em/1.3 'Black Han Sans',sans-serif;background:var(--ink);color:#fff3bf;align-self:flex-start;padding:.15em .5em}
+.page.text p{margin:0;word-break:keep-all}
+.row{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr);gap:.6em;border-bottom:1px dashed #b9ac90;padding:.15em 0;word-break:keep-all}
+.row b{color:var(--red);font-weight:800}
+.li{padding-left:1em;text-indent:-.8em;word-break:keep-all}
+.page.end{justify-content:center;align-items:center;text-align:center;gap:4%}
+.page.end p{font:800 max(15px,calc(var(--u)*.045))/1.5 'Nanum Myeongjo',serif}
+.page.end .fin{font:max(60px,calc(var(--u)*.22))/1 'Black Han Sans',sans-serif;color:var(--red)}
+/* controls: 작고 간결한 하단 바 */
+.bar{height:var(--bar);flex:none;display:flex;align-items:center;gap:6px;font-size:13px;padding:0 10px;border-radius:20px;background:rgba(20,15,12,.55);transition:opacity .35s}
+.bar button{min-width:36px;height:32px;border-radius:16px;border:1.5px solid #c9a24f;background:#2a211c;color:#efcf86;font:700 17px/1 sans-serif;cursor:pointer;padding:0 10px}
+.bar button.t{font:13px/1 'Black Han Sans',sans-serif}
+.bar button:disabled{opacity:.3;cursor:default}
+.bar button:focus-visible{outline:3px solid #fff3bf;outline-offset:2px}
+#ind{min-width:78px;text-align:center;letter-spacing:.04em;line-height:1}
+#prog{width:78px;height:3px;background:#3d332c;border-radius:2px;overflow:hidden;margin-top:4px}#prog i{display:block;height:100%;background:#c9a24f;transition:width .4s}
+body.imm .bar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);height:40px;z-index:15}
+body.imm .bar.hide{opacity:0;pointer-events:none}
+#toc{position:fixed;inset:0;background:rgba(12,9,7,.86);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#toc.on{display:flex}
+#toc .box{background:var(--paper);color:var(--ink);width:min(760px,94vw);max-height:90dvh;overflow:auto;border:3px solid var(--ink);box-shadow:6px 6px 0 #c9a24f;padding:18px 18px 8px}
+#toc h2{margin:0 0 10px;font:24px/1 'Black Han Sans',sans-serif;display:flex;justify-content:space-between;align-items:center}
+#toc h2 button{width:44px;height:44px;border:2px solid var(--ink);background:#fff;font:20px/1 sans-serif;cursor:pointer}
+#toc h3{margin:14px 0 4px;font:17px/1.3 'Black Han Sans',sans-serif;color:var(--red)}
+#toc a{display:flex;gap:10px;align-items:baseline;padding:10px 4px;border-bottom:1px dashed #b9ac90;color:inherit;text-decoration:none;font-weight:800;min-height:44px;cursor:pointer}
+#toc a span{color:var(--red);font:15px/1 'Black Han Sans',sans-serif;min-width:3.6em}
+#toc a em{margin-left:auto;font-style:normal;color:#8a7e66;font-size:13px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.leaf{transition:none}.sg.sfx{animation:none}}
+</style>
+</head>
+<body>
+<div id="book" aria-label="열여덟 해의 새벽 만화책"></div>
+<div class="bar">
+  <button id="prev" aria-label="이전 쪽">‹</button>
+  <div><div id="ind"></div><div id="prog"><i></i></div></div>
+  <button id="next" aria-label="다음 쪽">›</button>
+  <button id="tocb" class="t" aria-label="목차">목차</button>
+  <button id="fsb" class="t" aria-label="전체 화면">전체화면</button>
+</div>
+<div id="toc" role="dialog" aria-label="목차"><div class="box"><h2>목차 <button id="tocx" aria-label="닫기">✕</button></h2><div id="tocl"></div></div></div>
+<script>
+// 원고 마크업
+// # 권|제목|부제|표지장면     @ 장|제목|시기       == 장면|태그 (새 쪽)   = 장면|태그 (같은 쪽 두 번째 컷)
+// 일반 줄 = 내레이션   ! 큰 자막   " 나의 대사   > 다른 인물 대사   ^ x,y,글자,종류 (그림 위 글씨)
+// == :  (글 쪽)   ## 소제목   - 왼쪽: 오른쪽 (표 줄)
+window.STORY=`
+# 1|열여덟 해의 새벽|1961~1979, 대한민국|radio
+== :
+## 일러두기
+※ 역사적 사건을 바탕으로 구성한 소설이다. 주인공과 가족, 대화는 창작이며 역사적 사건은 교과서 내용을 중심으로 구성하였다.
+
+@ 1|빼앗긴 새벽|1961년 5월 16일
+== radio|1961.5.16 새벽
+그날 새벽, 아버지는 평소보다 일찍 나를 깨웠다.
+> 일어나 봐라. 나라에 큰일이 났다.
+== tanks
+라디오에서는 군인들의 목소리가 흘러나왔다. 반공을 국가의 최우선 과제로 삼겠다는 말, 가난에서 국민을 구하겠다는 말, 자신들의 임무가 끝나면 정권을 민간에 돌려주겠다는 말이 이어졌다.
+== march|회상 · 1960년
+^ 44,76,부정 선거 다시 하라
+^ 120,80,독재 타도
+나는 열일곱 살이었다. 불과 1년 전, 학생과 시민들은 4·19 혁명을 통해 이승만 정부를 무너뜨렸다. 이제는 민주주의가 제대로 시작될 줄 알았다.
+= tanksnight
+그러나 오늘, 박정희를 중심으로 한 일부 군인들이 정권을 장악했다.
+! 훗날 역사는 이날을 5·16 군사 정변이라고 기록했다.
+== mil
+^ 80,17,국가재건최고회의,ban
+군인들은 사회 혼란을 수습하겠다는 명분을 내세웠다. 전국에 비상계엄을 선포하고 헌법의 기능을 정지시켰다. 이어 국가재건최고회의를 설치하여 입법권과 사법권, 행정권까지 장악했다.
+== rights
+정치인들의 활동은 금지되었고 언론은 압박받았다. 중앙정보부라는 새로운 기관도 등장했다.
+= book
+군사 정부는 대통령 중심제와 국회 단원제를 중심으로 헌법을 개정했다. 민주공화당도 비밀리에 조직했다.
+== home
+" 군인들이 정치를 끝내면 다시 군대로 돌아가는 거죠?
+내 질문에 아버지는 대답하지 않았다.
+== vote|1963
+1963년, 박정희는 군복을 벗고 민주공화당의 대통령 후보로 출마했다.
+! 그리고 대한민국 제5대 대통령이 되었다.
+= radio|회상
+그날 나는 새벽의 라디오 방송을 떠올렸다.
+분명 민간에 정권을 돌려주겠다고 했는데.
+
+@ 2|과거를 팔아 미래를 사다|1964~1965년
+== march
+^ 44,76,굴욕 외교 반대
+^ 120,80,한·일 회담 반대
+대학생이 된 나는 친구들과 거리로 나갔다.
+정부가 일본과 국교 정상화를 추진하고 있었기 때문이다.
+== globe
+^ 56,28,미국,lb
+^ 122,40,일본,lb
+^ 98,61,한국,lb
+박정희 정부에는 경제 개발에 사용할 막대한 자금이 필요했다. 경제적 성과를 통해 집권의 정당성도 확보하려 했다. 미국 역시 한국·미국·일본의 안보 협력을 강화하고자 두 나라의 국교 정상화를 지지했다.
+== treaty
+하지만 협상 과정에서 문제가 드러났다.
+일본의 식민 지배에 대한 충분한 사과와 배상 없이 협상이 진행되고 있었다.
+= campus
+친구가 내게 물었다.
+> 가난에서 벗어나는 건 좋지. 그런데 우리가 겪었던 일까지 없던 일로 만드는 게 맞냐?
+== memo|1962 · 비밀 회담
+^ 80,52,무상 3억 · 유상 2억 · 차관 1억+,lb
+1962년, 중앙정보부장 김종필은 일본 외무상 오히라와 비밀리에 경제 협력 자금을 논의했다.
+무상 3억 달러, 유상 2억 달러, 민간 차관 1억 달러 이상.
+! 이것이 김종필·오히라 메모였다.
+== busan|1964.6.3
+^ 42,76,굴욕 외교 반대
+^ 120,82,대일 외교 규탄
+1964년 6월 3일, 학생들은 정부의 대일 외교에 반대하며 대규모 시위를 벌였다.
+! 이것이 6·3 시위였다.
+= martial|계엄령
+정부는 계엄령을 선포했다.
+== treaty|1965
+결국 1965년, 한·일 협정이 체결되었다. 대한민국과 일본은 공식적인 외교 관계를 맺었다.
+== strait
+^ 30,30,한국: 처음부터 무효,lb
+^ 128,30,일본: 1945년 이후 무효,lb
+그러나 협정의 해석부터 서로 달랐다. 한국은 1910년의 강제 병합이 처음부터 무효였다고 보았지만, 일본은 당시에는 유효했으며 1945년 이후 무효가 되었다고 해석했다.
+! 국교는 정상화되었지만, 과거의 상처까지 해결된 것은 아니었다.
+
+@ 3|베트남에서 온 편지|1960년대 중반
+== ship
+형은 베트남으로 떠났다.
+미국의 요청을 받은 박정희 정부가 베트남 전쟁에 국군을 파병했기 때문이다.
+== memo|1966 · 브라운 각서
+^ 80,52,국군 현대화 · 경제 발전 지원,lb
+미국은 한국에 군사적·경제적 지원을 약속했다. 1966년의 브라운 각서에는 국군 현대화와 경제 발전에 대한 지원 내용이 담겼다.
+== growth
+파병 군인들이 보내오는 돈, 군수 물자 수출, 건설 사업 참여로 한국에는 외화가 들어왔다. 경제 개발에도 도움이 되었다.
+= letter
+우리 가족 역시 형이 보내온 돈으로 생활 형편이 나아졌다.
+== home
+그러나 돌아온 형은 전쟁 이야기를 거의 하지 않았다.
+= jungle
+베트남 전쟁은 한국 경제에 이익을 가져왔지만, 수많은 군인이 희생되었으며 고엽제 피해도 발생했다. 베트남 민간인의 희생과 한국인 아버지와 베트남인 어머니 사이에서 태어난 라이따이한 문제도 남았다.
+! 경제 성장이라는 숫자만으로는 설명할 수 없는 대가였다.
+
+@ 4|세 번째 왕좌|1967~1971년
+== vote|1967
+1967년, 박정희는 경제 성장에 힘입어 제6대 대통령에 당선되었다.
+= bluehouse|1968 · 1·21 사태
+이듬해인 1968년에는 북한 특수 부대가 청와대 습격을 시도했다.
+정부는 북한의 도발을 계기로 반공 정책을 더욱 강화했다.
+== drill
+향토 예비군이 창설되었고 학생들은 군사 교육을 받았다. 주민 등록 제도가 강화되었으며 국민 교육 헌장도 제정되었다.
+국가 안보는 중요한 문제였다. 그러나 정부는 안보와 경제 발전을 장기 집권의 명분으로도 활용했다.
+== throne
+당시 헌법으로는 대통령직을 최대 두 번까지만 맡을 수 있었다.
+! 박정희 정부는 그 제한을 바꾸려 했다.
+== annex|1969.9.14 · 국회 별관
+^ 141,20,찬성 122,lb
+^ 141,30,반대 0,lb
+1969년 9월 14일, 야당 의원들이 반대하는 가운데 여당 의원들은 국회 본회의장이 아닌 별관에 모였다.
+! 찬성 122표. 반대 0표.
+대통령의 세 번째 임기를 허용하는 3선 개헌안이 편법적으로 통과되었다.
+== vote|1971
+1971년, 박정희는 제7대 대통령에 당선되었다.
+= news
+^ 80,16,제7대 대통령 취임,head
+나는 신문에 실린 그의 사진을 바라보았다.
+군인이 대통령이 되었고, 대통령은 다시 대통령이 되었다. 이제 그는 세 번째 대통령 임기를 시작하고 있었다.
+! 하지만 그것도 끝이 아니었다.
+
+@ 5|헌법 위에 선 대통령|1972년 10월
+== globe|1969 · 닉슨 독트린
+세계가 변하고 있었다.
+1969년 미국이 닉슨 독트린을 발표하면서 냉전이 완화되기 시작했다. 미국은 북한과의 화해를 권고하고 주한 미군 일부도 철수시켰다.
+== conflict
+반공을 핵심적인 집권 명분으로 삼아 온 박정희 정부에는 부담이었다. 장기 집권과 경기 침체에 대한 국민의 불만도 커지고 있었다.
+== peninsula|1972.7.4
+그러던 1972년 7월 4일, 남북한은 공동 성명을 발표했다.
+! 자주, 평화, 민족 대단결.
+남북한이 합의한 통일의 세 가지 원칙이었다.
+나는 정말로 한반도에 평화가 찾아올지도 모른다고 생각했다.
+== tanksnight|1972.10
+그러나 석 달 뒤, 전혀 다른 소식이 들려왔다.
+정부가 비상계엄을 선포하고 국회를 해산했다. 기존 헌법을 바꾸어 새로운 정치 체제를 수립하려는 것이었다.
+! 10월 유신.
+== throne
+^ 30,24,임기 6년,lb
+^ 130,24,중임 제한 없음,lb
+^ 30,40,간접 선거,lb
+^ 130,40,긴급 조치권,lb
+새롭게 만들어진 유신 헌법은 대통령의 권력을 극단적으로 강화했다.
+대통령 임기는 6년으로 늘어났다. 중임 횟수의 제한도 사라졌다. 국민이 대통령을 직접 선출하는 방식은 폐지되었고, 통일 주체 국민회의가 대통령을 선출하는 간접 선거제로 바뀌었다.
+== bookchain
+대통령은 국회의원 3분의 1에 대한 추천권과 국회 해산권, 법관 인사권까지 가지게 되었다.
+입법부와 사법부가 대통령을 견제하기 어려워졌다.
+대통령에게는 국민의 기본권까지 제한할 수 있는 긴급 조치권도 주어졌다.
+== book
+나는 헌법이 국가 권력으로부터 국민을 보호하는 것이라고 배웠다.
+! 그런데 이제 헌법이 권력자를 보호하고 있었다.
+= hall|통일 주체 국민회의
+^ 80,17,통일 주체 국민회의,ban
+박정희는 1972년 제8대 대통령이 되었다.
+
+@ 6|침묵하지 않는 사람들|1973~1976년
+== seanight|1973 · 김대중 납치 사건
+사람들이 하나둘 목소리를 내기 시작했다.
+중앙정보부가 일본에서 유신 체제에 반대하던 김대중을 납치하자 대학생들이 진상 규명을 요구했다.
+== petition
+^ 80,40,개헌 청원 100만 인 서명,ban
+장준하와 백기완 등은 개헌을 요구하는 100만 인 서명 운동을 전개했다.
+== court
+정부는 긴급 조치를 잇따라 발표하며 저항을 억압했다. 제2차 인혁당 사건과 같은 간첩 조작 사건을 통해 민주화 운동을 탄압하기도 했다.
+1975년, 제2차 인혁당 사건의 관련자들에게 내려진 사형이 대법원 판결 직후 집행되었다. 훗날 2007년 재심에서는 무죄가 선고되었다.
+== newsroom
+^ 120,26,언론 자유,stamp
+그럼에도 저항은 계속되었다.
+천주교 사제들은 천주교 정의 구현 전국 사제단을 조직했다. 언론인들은 언론 자유를 지키기 위해 투쟁했다.
+== cathedral|1976.3.1 · 명동 성당
+1976년 3월 1일, 명동 성당.
+함석헌과 김대중 등은 3·1 민주 구국 선언을 발표하며 유신 체제를 비판했다.
+= candle
+정부는 국민의 입을 막으려 했다.
+! 그러나 국민이 민주주의를 원하는 마음까지 없애지는 못했다.
+
+@ 7|무너지는 왕좌|1978~1979년
+== hall|1978
+^ 80,17,통일 주체 국민회의,ban
+1978년, 박정희는 통일 주체 국민회의를 통한 간접 선거에서 제9대 대통령이 되었다.
+그러나 국민이 직접 투표한 국회의원 선거에서는 다른 결과가 나왔다.
+== chart
+^ 56,20,32.8%,lb
+^ 104,24,31.7%,lb
+^ 56,88,신민당,lb
+^ 104,88,민주공화당,lb
+신민당의 득표율은 32.8%.
+여당인 민주공화당의 득표율은 31.7%.
+! 야당이 더 많은 국민의 표를 얻었다.
+그럼에도 대통령이 추천하는 국회의원들로 구성된 유신정우회가 있었기에 정권은 국회에서 우위를 유지할 수 있었다.
+== oil|1979 · 제2차 석유 파동
+1979년에는 제2차 석유 파동으로 경제 상황까지 악화되었다. 미국도 박정희 정부의 인권 탄압을 비판했다.
+= crack
+오랫동안 유지되어 온 유신 체제 곳곳에서 균열이 나타나기 시작했다.
+== sitin|YH 무역 사건
+^ 80,30,부당 폐업 철회하라,ban
+그해 YH 무역의 노동자들은 부당한 공장 폐쇄에 항의하며 신민당 당사에서 농성했다.
+정부는 농성을 강제로 진압했다. 이에 항의한 신민당 총재 김영삼은 국회의원직에서 제명되었다.
+= citizens
+사람들의 분노는 더 이상 일부 정치인과 대학생에게만 머무르지 않았다.
+
+@ 8|부산에서 시작된 마지막 함성|1979년 10월
+== busan|1979.10
+^ 42,76,유신 철폐!
+^ 120,82,독재 종식!
+부산에서 대학생들이 거리로 나왔다.
+== map
+^ 120,53,부산 10.16,lb
+^ 60,24,마산 10.18,lb
+유신 철폐와 독재 종식을 요구하는 목소리는 부산에서 마산으로 확산되었다.
+= citizens
+학생뿐 아니라 장기 독재와 경제 침체에 불만을 품은 시민들도 참여했다.
+== crowd
+^ 50,74.5,유신 철폐
+^ 118,70.5,독재 종식
+! 이것이 부·마 민주 항쟁이었다.
+== martial|부산 · 비상계엄
+정부는 부산에 비상계엄을 선포하고
+= wisu|마산 · 위수령
+마산에 위수령을 발동했다.
+== conflict
+^ 28,56,……,bub
+^ 140,56,!?,bub
+그러나 정권 내부에서도 시위를 어떻게 수습할 것인지를 둘러싸고 갈등이 일어났다.
+== night
+^ 100,50,탕!,sfx
+! 그리고 1979년 10월 26일.
+중앙정보부장 김재규에 의해 박정희 대통령이 피살되었다.
+== sunset
+^ 24,80,1961.5.16,lb
+^ 134,80,1979.10.26,lb
+! 10·26 사태.
+1961년 5월 16일에 시작된 박정희의 집권은 그렇게 막을 내렸다.
+== narrator
+나는 이제 서른다섯 살이었다.
+= radio|회상
+열일곱 살의 어느 새벽, 아버지와 함께 라디오를 듣던 순간이 떠올랐다.
+== growth
+열여덟 해 동안 대한민국은 가난에서 벗어나기 위해 달렸다. 산업은 성장했고 도시의 모습도 변했다.
+= rights
+그러나 그 과정에서 많은 사람이 자유와 권리를 빼앗겼다.
+== dawn
+박정희의 죽음이 곧 민주주의의 완성을 의미하지는 않았다.
+! 대한민국의 다음 이야기는 이제 막 시작되고 있었다.
+
+@ E|열여덟 해의 기록|에필로그
+== :
+## 열여덟 해의 기록
+- 1961년: 5·16 군사 정변, 국가재건최고회의 설치
+- 1963년: 박정희 제5대 대통령 당선
+- 1964년: 6·3 시위
+- 1965년: 한·일 협정 체결
+- 1966년: 브라운 각서
+- 1967년: 박정희 제6대 대통령 당선
+- 1968년: 1·21 사태, 반공 정책 강화, 향토 예비군 창설, 국민 교육 헌장 제정
+- 1969년: 닉슨 독트린, 3선 개헌
+- 1971년: 박정희 제7대 대통령 당선
+- 1972년 7월: 7·4 남북 공동 성명
+== :
+## 열여덟 해의 기록 (계속)
+- 1972년 10월: 10월 유신
+- 1972년: 박정희 제8대 대통령 당선
+- 1973년: 김대중 납치 사건, 개헌 청원 100만 인 서명 운동
+- 1975년: 제2차 인혁당 사건 관련자 사형 집행
+- 1976년: 3·1 민주 구국 선언
+- 1978년: 박정희 제9대 대통령 당선, 신민당 국회의원 선거 득표율 우세
+- 1979년: 제2차 석유 파동, YH 무역 사건, 김영삼 국회의원 제명
+- 1979년 10월: 부·마 민주 항쟁
+- 1979년 10월 26일: 10·26 사태
+== :
+## 핵심 암기 사항
+### 1. 박정희 대통령 당선 연도
+1963년 → 1967년 → 1971년 → 1972년 → 1978년
+제5대 → 제6대 → 제7대 → 제8대 → 제9대
+### 2. 3선 개헌과 유신 헌법의 차이
+- 3선 개헌: 대통령직을 세 번 맡을 수 있도록 허용.
+- 유신 헌법: 대통령 중임 횟수 제한 폐지.
+== :
+## 핵심 암기 사항
+### 3. 유신 헌법의 특징
+· 대통령 임기 6년
+· 중임 횟수 제한 폐지
+· 통일 주체 국민회의를 통한 간접 선거
+· 국회의원 3분의 1 추천권
+· 국회 해산권
+· 법관 인사권
+· 긴급 조치권
+· 국민의 기본권 제한
+· 삼권 분립의 약화
+== :
+## 핵심 암기 사항
+### 4. 7·4 남북 공동 성명의 통일 원칙
+자주, 평화, 민족 대단결.
+### 5. 유신 체제에 대한 저항
+김대중 납치 사건에 대한 시위 · 개헌 청원 100만 인 서명 운동 · 천주교 정의 구현 전국 사제단 · 언론 자유 수호 투쟁 · 3·1 민주 구국 선언 · 부·마 민주 항쟁
+### 6. 유신 체제의 붕괴 과정
+제2차 석유 파동과 경제 침체 → YH 무역 사건 → 김영삼 국회의원 제명 → 부·마 민주 항쟁 → 정권 내부의 갈등 → 10·26 사태
+### 7. 전체 역사적 흐름
+군사 정변 → 경제 개발 → 장기 집권 → 유신 독재 → 민주화 운동 → 정권 붕괴
+
+# 2|열여덟 해의 새벽 II : 빼앗긴 봄|1979~1987, 대한민국|spring
+== :
+## 일러두기
+※ 역사적 사실을 바탕으로 구성한 소설이다. 주인공과 가족, 대화는 창작이며 역사적 사건은 교과서 내용을 중심으로 구성하였다.
+
+@ 1|끝나지 않은 군인의 시대|1979년 10월 26일 이후
+== sunset
+박정희가 죽었다.
+열여덟 해 동안 대한민국을 지배했던 대통령이 세상을 떠났다.
+== home
+나는 이제 서른다섯 살이었다.
+1961년, 열일곱 살의 나를 깨우던 아버지는 어느덧 머리가 하얗게 세어 있었다.
+" 아버지, 이제는 정말 민주주의가 시작되겠죠?
+아버지는 창밖을 바라보며 말했다.
+> 대통령 한 사람이 사라졌다고 세상까지 바뀌는 건 아니다.
+== martial|비상계엄
+10·26 사태 이후 제주도를 제외한 전국에 비상계엄이 선포되었다.
+= hall|제10대 대통령
+^ 80,17,통일 주체 국민회의,ban
+국무총리였던 최규하는 대통령으로 선출되었다. 대한민국의 제10대 대통령이었다.
+== conflict
+국민들은 유신 독재가 끝나고 민주주의가 회복되기를 기대했다.
+그러나 군부 내부에서는 또 다른 권력이 성장하고 있었다.
+! 전두환을 중심으로 한 신군부였다.
+== tanksnight|1979.12.12
+1979년 12월 12일.
+신군부는 군사 반란을 일으켜 군의 실권을 장악했다.
+! 12·12 군사 반란.
+== narrator
+나는 18년 전의 기억을 떠올렸다.
+1961년에는 박정희를 중심으로 한 군부가 정권을 장악했다. 그리고 1979년에는 새로운 군부 세력이 등장했다.
+= tanks|회상 · 1961
+역사는 끝난 것이 아니었다.
+! 다른 얼굴로 반복되고 있었다.
+
+@ 2|너무 짧았던 봄|1980년 봄
+== spring
+^ 44,78,계엄 해제
+^ 120,82,민주 회복
+겨울이 지나고 봄이 찾아왔다.
+거리에는 민주주의를 요구하는 학생과 시민들이 모여들었다.
+== march
+^ 44,76,유신 청산
+^ 120,80,전두환 퇴진
+! 비상계엄 해제.
+! 유신 체제 청산.
+! 전두환 퇴진.
+! 민주주의 회복.
+사람들은 새로운 대한민국을 꿈꾸었다.
+== news
+^ 80,16,서울의 봄,head
+훗날 역사는 이 시기를 '서울의 봄'이라고 불렀다.
+체코슬로바키아에서 일어난 민주화 운동인 프라하의 봄에서 유래한 이름이었다.
+서울의 봄은 1979년 10·26 사태 이후부터 1980년 5월 17일 비상계엄 확대까지 민주화에 대한 기대가 높아졌던 시기를 의미한다.
+== narrator
+나는 대학생이었던 시절을 떠올렸다.
+1964년에는 한·일 협정에 반대하며 거리로 나갔고, 1972년에는 유신 헌법에 분노했다.
+그런데 이제는 나보다 훨씬 어린 학생들이 똑같은 자유를 요구하고 있었다.
+== arrest|1980.5.17
+1980년 5월 17일.
+신군부는 제주도를 포함한 전국으로 비상계엄을 확대하고 주요 야당 정치인과 시위 주도자들을 체포했다.
+민주주의를 향한 기대는 다시 무너졌다.
+서울의 봄은 그렇게 막을 내렸다.
+== gwangju
+하지만 남쪽의 한 도시에서는 아직 봄이 끝나지 않았다.
+! 광주였다.
+
+@ 3|고립된 도시|1980년 5월 18일
+== phone
+광주에 사는 사촌에게서 소식이 끊겼다.
+= busan|전남대학교 앞
+^ 42,76,계엄 해제
+^ 120,82,전두환 퇴진
+전남대학교 앞에서 학생들이 비상계엄 해제와 전두환 퇴진을 요구하며 시위를 벌였다고 했다.
+== troops
+신군부는 공수 부대를 동원하여 시위를 폭력적으로 탄압했다.
+이에 분노한 시민들이 민주화 운동에 참여하면서 저항은 더욱 커졌다.
+== gwangju|1980.5 · 광주
+계엄군의 발포로 많은 시민이 희생되었다. 시민군도 조직되었다.
+! 이 사건이 5·18 민주화 운동이었다.
+== roadblock
+광주는 외부와의 교통과 통신이 차단되면서 고립되었다.
+= share
+그러나 시민들은 혼란 속에서도 서로를 도왔다.
+시민들은 자발적으로 음식을 나누고 질서를 유지했다. 평화적인 해결을 위한 노력도 계속되었다.
+== news
+^ 80,16,광주 소식 ■■■,head
+나는 라디오를 켜고 신문을 읽었다.
+하지만 광주에서 정확히 무슨 일이 일어나는지 알기 어려웠다.
+= rights
+언론은 통제되고 있었고, 우리가 접하는 정보는 극히 제한적이었다.
+== candle
+광주의 시민들도 대한민국 국민이었다.
+! 그들이 요구한 것은 민주주의였다.
+== plaza|1980.5.27 새벽
+5월 27일, 계엄군의 무력 진압으로 5·18 민주화 운동은 막을 내렸다.
+= dawn
+그러나 광주에서 시작된 민주주의를 향한 저항은 사라지지 않았다.
+그 기억은 이후 대한민국 민주화 운동의 중요한 정신적 기반이 되었다.
+
+@ 4|새로운 대통령, 오래된 독재|1980~1981년
+== mil|국보위
+^ 80,17,국가 보위 비상 대책 위원회,ban
+신군부는 5·18 민주화 운동을 진압한 뒤 국가 보위 비상 대책 위원회를 설치했다.
+사람들은 이를 국보위라고 불렀다.
+국보위는 입법권과 사법권, 행정권에까지 영향력을 행사하는 초헌법적 기구였다.
+== rights
+신군부는 정치인의 활동을 규제하고 언론사를 통폐합했다.
+= camp|삼청 교육대
+사회 정화를 명분으로 삼청 교육대도 운영했다.
+범죄자를 교화한다는 명분이었지만, 무고한 사람까지 끌려가 인권을 침해당했다.
+== narrator
+나는 국가가 국민을 보호해야 한다고 배웠다.
+! 그러나 현실에서 국민은 국가 권력으로부터 보호받아야 했다.
+== hall|1980.8
+^ 80,17,통일 주체 국민회의,ban
+신군부의 압력을 받은 최규하 대통령은 결국 물러났다.
+1980년 8월, 전두환은 통일 주체 국민회의를 통해 제11대 대통령으로 선출되었다.
+! 국민이 직접 뽑은 대통령이 아니었다.
+== book|제8차 개헌
+신군부는 다시 헌법을 개정했다.
+! 1980년 제8차 개헌이었다.
+대통령 임기는 7년으로 정해졌고 단임제가 도입되었다. 대통령 선거인단이 대통령을 선출하는 간접 선거 방식도 유지되었다.
+== throne|1981
+1981년, 전두환은 새 헌법에 따라 다시 대통령으로 선출되었다.
+! 대한민국 제12대 대통령.
+제5공화국이 시작되었다.
+박정희의 유신 체제는 끝났지만 군부 독재는 끝나지 않았다.
+
+@ 5|자유로운 머리카락, 자유롭지 못한 생각|1981~1985년
+== police
+전두환 정부는 민주화 운동을 강하게 탄압했다.
+민주화 운동을 주도한 사람들은 국가 보안법 위반 혐의로 구속되었다.
+대학교에는 경찰이 상주했고, 학생 운동에 참여한 대학생들은 강제로 군대에 입대하기도 했다.
+== newsroom
+^ 120,26,보도 지침,stamp
+신문사에는 보도 지침이 전달되었다.
+정부가 언론 보도의 내용과 방향을 통제하는 것이었다.
+== nightcity
+한편 전두환 정부는 국민의 반발을 줄이기 위해 유화 정책도 실시했다.
+야간 통행금지가 전면 해제되었고 중·고등학생의 두발과 교복이 자유화되었다.
+== hair
+어느 날 중학생인 내 아들이 말했다.
+> 아버지, 이제 머리를 기를 수 있대요.
+나는 아들의 머리를 바라보았다.
+머리카락을 자유롭게 기를 수 있게 된 것은 분명한 변화였다.
+== rights
+하지만 정부를 비판하는 말에는 여전히 자유가 없었다.
+! 생활의 자유는 일부 확대되었지만 정치적 자유는 제한되어 있었다.
+
+@ 6|독재에 저항하는 사람들|1982~1986년
+== news
+^ 80,16,광주 진상 규명,head
+전두환 정부의 불법적인 정권 장악 과정과 친인척 비리가 알려지면서 국민의 불만은 커져 갔다.
+학생들은 5·18 민주화 운동 당시 미국이 신군부의 병력 동원을 방조했다고 판단했다.
+이러한 인식은 반미 운동으로도 이어졌다.
+== fire|1982 · 부산
+1982년에는 부산 미국 문화원 방화 사건이 발생했다.
+학생들은 광주에서 일어난 사건의 진상을 밝히고 책임자를 처벌하라고 요구했다.
+== conflict
+정치권에서도 변화가 시작되었다.
+김영삼과 김대중 등은 민주화 추진 협의회를 조직하고 민주화 운동을 전개했다.
+이후 신한민주당이 창당되었다.
+== vote|1985 총선
+1985년 총선에서 신한민주당은 제1 야당으로 성장했다.
+= petition
+^ 80,40,직선제 개헌 천만 인 서명,ban
+신한민주당은 대통령 직선제 개헌을 요구하는 천만 인 서명 운동을 벌였다.
+국민이 대통령을 직접 선출해야 한다는 요구였다.
+== dam
+전두환 정부는 직선제 개헌을 논의할 뜻이 있다고 밝혔지만, 한편으로는 간첩 사건을 조작하거나 북한의 금강산댐 건설이 서울에 심각한 위협이 된다고 과장하여 안보 위기를 조장했다.
+== narrator
+나는 오래전 박정희 정부가 안보를 장기 집권의 명분으로 삼았던 일을 떠올렸다.
+! 정권은 바뀌었지만 권력을 유지하는 방식에는 닮은 점이 많았다.
+
+@ 7|한 대학생의 죽음|1987년 1월 14일
+== news|1987.1
+^ 80,16,대학생 경찰 조사 중 사망,head
+신문에 한 대학생의 이름이 실렸다.
+! 박종철.
+민주화 운동과 관련하여 경찰에 연행된 대학생이었다.
+== corridor|남영동
+그는 남영동 대공 분실에서 경찰의 고문으로 사망했다.
+정부는 거짓 해명으로 사건의 진상을 숨기려 했다.
+그러나 사람들은 정부의 발표를 믿지 않았다.
+== narrator
+나는 신문을 내려놓고 한동안 아무 말도 하지 못했다.
+박종철은 내 아들과 그리 많은 나이 차이가 나지 않았다.
+== march
+^ 44,76,진상 규명
+^ 120,80,직선제 개헌
+학생과 시민들은 사건의 진상을 밝히고 대통령 직선제 개헌을 실시하라고 요구했다.
+그러나 전두환 대통령은 국민의 요구를 받아들이지 않았다.
+== tv|1987.4.13
+1987년 4월 13일.
+전두환은 기존 헌법을 유지하고 다음 대통령도 간접 선거로 선출하겠다고 발표했다.
+! 4·13 호헌 조치.
+호헌이란 기존 헌법을 지킨다는 뜻이다.
+== clash
+그러나 당시 국민들이 원했던 것은 기존 헌법의 유지가 아니라 대통령 직선제로의 개헌이었다.
+! 직선제를 요구하는 국민과 간선제를 유지하려는 정권이 정면으로 충돌했다.
+
+@ 8|감추어진 진실|1987년 5월
+== cathedral|1987.5.18
+5월 18일.
+천주교 정의 구현 전국 사제단은 박종철 고문치사 사건이 은폐되고 조작되었다는 사실을 폭로했다.
+== candle
+공교롭게도 그날은 5·18 민주화 운동이 시작된 지 정확히 7년이 되는 날이었다.
+광주의 진실을 감추었던 시대에 또 다른 사건의 진실이 드러난 것이다.
+국민의 분노는 더욱 커졌다.
+== petition|1987.5.27
+^ 80,40,민주 헌법 쟁취 국민운동 본부,ban
+5월 27일에는 민주 헌법 쟁취 국민운동 본부가 결성되었다.
+학생, 정치인, 종교인, 시민 사회가 함께 민주주의를 요구했다.
+그들의 목표는 분명했다.
+== crowd
+^ 50,74.5,호헌 철폐
+^ 118,70.5,직선제 쟁취
+! 호헌 철폐.
+! 독재 종식.
+! 대통령 직선제 쟁취.
+== hair
+나는 더 이상 집에서 신문만 읽을 수 없었다.
+! 이번에는 내 아들과 함께 거리로 나가기로 했다.
+
+@ 9|거리로 나온 대한민국|1987년 6월
+== gas|1987.6.9
+6월 9일, 시위에 참여한 대학생 이한열이 경찰이 쏜 최루탄에 맞아 위중한 상태에 빠졌다.
+시민과 학생들의 분노는 더욱 커졌다.
+== hall|1987.6.10
+^ 80,17,민주정의당 전당 대회,ban
+다음 날인 6월 10일.
+여당인 민주정의당은 노태우를 대통령 후보로 지명했다.
+기존 헌법에 따른 간접 선거로 다음 대통령을 선출하겠다는 움직임이었다.
+== june|6·10 국민대회
+^ 44,77,호헌 철폐
+^ 118,81,독재 타도
+같은 날 민주 헌법 쟁취 국민운동 본부는 전국에서 6·10 국민대회를 열었다.
+박종철 고문치사 사건의 은폐와 조작을 규탄하고 4·13 호헌 조치의 철폐를 요구했다.
+== citizens
+거리에는 대학생만 있는 것이 아니었다.
+넥타이를 맨 회사원들.
+학교를 마친 중·고등학생들.
+일터에서 나온 노동자들.
+농민과 종교인들.
+평범한 시민들.
+! 모두가 함께했다.
+== fatherson
+나 역시 회사에서 퇴근한 뒤 거리에 나갔다.
+아들이 내 옆에서 물었다.
+> 아버지도 학생 때 이렇게 시위했어요?
+" 그랬지.
+> 그런데 왜 아직도 싸워야 해요?
+나는 쉽게 대답할 수 없었다.
+== radio|회상 · 1961
+1961년부터 1987년까지.
+! 26년이 흘렀다.
+열일곱 살이었던 나는 마흔세 살이 되었고, 이제 내 아들 세대가 민주주의를 요구하고 있었다.
+= june
+그날 거리의 수많은 시민은 대통령을 국민의 손으로 직접 뽑을 권리를 요구했다.
+! 6월 민주 항쟁이었다.
+
+@ 10|국민이 대통령을 선택하다|1987년 6월 29일
+== news|1987.6.29
+^ 80,16,6·29 선언,head
+결국 정부는 국민의 요구에 굴복했다.
+여당의 대통령 후보 노태우가 새로운 선언을 발표했다.
+대통령 직선제 개헌.
+언론의 자율성 보장.
+정당 활동 보장.
+! 6·29 선언이었다.
+== tv
+나는 가족과 함께 발표를 들었다.
+아들이 물었다.
+> 이제 우리가 직접 대통령을 뽑는 거예요?
+" 그래. 드디어.
+== june
+1960년대부터 계속되었던 군부 독재에 대한 저항은 마침내 대통령 직선제를 이끌어 냈다.
+6월 민주 항쟁은 특정한 정치인이나 학생들만의 운동이 아니었다.
+노동자, 농민, 직장인 등 다양한 계층의 시민들이 함께 참여한 범국민적 민주화 운동이었다.
+== dawn
+시민들의 힘으로 군부 독재를 끝낼 길을 열었으며, 이후 평화적인 정권 교체와 여러 분야의 민주화를 가능하게 하는 기반이 되었다.
+== book|1987 · 제9차 개헌
+1987년, 대한민국 헌법은 아홉 번째로 개정되었다.
+! 대통령 직선제.
+! 대통령 임기 5년.
+! 단임제.
+오늘날 대한민국 헌법의 기본 구조가 마련된 순간이었다.
+== vote
+물론 민주주의가 하루아침에 완성된 것은 아니었다.
+! 하지만 적어도 대통령을 선택할 권리는 국민에게 돌아왔다.
+
+@ 11|아버지의 낡은 헌법책|1987년 가을
+== oldbook
+아버지는 서랍 깊숙한 곳에서 낡은 책 한 권을 꺼냈다.
+대한민국 헌법이었다.
+> 이 나라가 헌법을 몇 번이나 바꿨는지 아느냐?
+아버지는 천천히 이야기를 시작했다.
+== :
+## 아버지의 이야기 ①
+### 1948년, 제헌 헌법.
+대한민국 최초의 헌법이었다. 제헌 국회에서 제정되었으며 삼권 분립의 원리를 채택했다. 대통령과 부통령은 국회에서 간접 선거로 선출했다. 대통령 임기는 4년이었고 한 차례 중임할 수 있었다.
+### 1952년, 제1차 개헌.
+발췌 개헌이었다. 이승만 정부는 대통령 선출 방식을 간접 선거에서 직접 선거로 바꾸었다.
+### 1954년, 제2차 개헌.
+사사오입 개헌이었다. 개헌 당시 대통령에 한하여 중임 제한을 철폐했다. 이승만의 장기 집권을 가능하게 한 개헌이었다.
+== :
+## 아버지의 이야기 ②
+### 1960년, 제3차 개헌.
+4·19 혁명 이후 이루어졌다. 대통령 중심제에서 의원 내각제로 바꾸었으며, 민의원과 참의원으로 구성된 양원제 국회를 도입했다.
+### 1960년, 제4차 개헌.
+3·15 부정 선거 관련자 등 반민주 행위자를 처벌할 수 있도록 제3차 개헌을 보완했다.
+### 1962년, 제5차 개헌.
+5·16 군사 정변 이후 이루어졌다. 대통령 중심제와 단원제 국회를 채택했다. 대통령 임기는 4년으로 하고 중임을 허용했다. 헌법에 4·19 혁명을 처음으로 명시했다.
+== :
+## 아버지의 이야기 ③
+### 1969년, 제6차 개헌.
+3선 개헌이었다. 박정희가 세 번째 대통령 임기를 맡을 수 있도록 허용했다.
+### 1972년, 제7차 개헌.
+유신 헌법이었다. 통일 주체 국민회의를 통한 대통령 간접 선거를 도입했다. 대통령 임기를 6년으로 늘렸으며 중임 횟수 제한을 없앴다. 대통령의 권력이 크게 강화되었다.
+### 1980년, 제8차 개헌.
+신군부가 국가 보위 비상 대책 위원회를 중심으로 마련했다. 대통령 임기 7년, 단임제, 간접 선거를 채택했다.
+### 1987년, 제9차 개헌.
+6월 민주 항쟁의 결과였다. 대통령 직선제와 임기 5년, 단임제가 도입되었다.
+== oldbook
+아버지는 헌법책을 덮었다.
+> 헌법이 바뀔 때마다 국민이 자유로워진 건 아니었단다. 권력자가 자신을 위해 바꾼 헌법도 있었고, 국민이 권력자를 견제하기 위해 바꾼 헌법도 있었지.
+== narrator
+나는 아버지의 말을 듣고 지난 세월을 떠올렸다.
+헌법의 역사는 단순히 법률 문장이 바뀌어 온 역사가 아니었다.
+! 국가 권력과 국민의 권리 사이에서 벌어진 오랜 갈등의 역사였다.
+
+@ E|다시 찾아온 봄|에필로그
+== spring
+나는 이제 마흔세 살이었다.
+열일곱 살에 5·16 군사 정변을 경험했다.
+스무 살 무렵에는 6·3 시위를 경험했다.
+스물여덟 살에는 유신 헌법이 등장했다.
+== fatherson
+서른다섯 살에는 박정희의 집권이 끝났다.
+서른여섯 살에는 광주의 소식을 들었다.
+그리고 마흔세 살에는 아들과 함께 대통령 직선제를 요구했다.
+! 26년이었다.
+== candle|1997 · 2011
+훗날 1997년에는 5·18 민주화 운동이 국가 기념일로 지정되었고, 2011년에는 관련 기록물이 유네스코 세계 기록 유산에 등재되었다.
+민주주의를 요구했던 사람들의 역사는 마침내 국가와 세계가 기억하는 역사가 되었다.
+== handover
+나는 아들에게 낡은 헌법책을 건넸다.
+" 이제는 네가 기억할 차례다.
+== dawn
+민주주의는 누군가가 국민에게 선물한 것이 아니었다.
+! 수많은 시민이 오랜 시간에 걸쳐 만들어 낸 것이었다.
+
+@ S|시험 직전 핵심 정리|부록
+== :
+## 시험 직전 핵심 역사 연표
+- 1979.10.26: 10·26 사태
+- 1979.12.12: 12·12 군사 반란
+- 1979.10~1980.5: 서울의 봄
+- 1980.5.17: 비상계엄 전국 확대
+- 1980.5.18~5.27: 5·18 민주화 운동
+- 1980년: 국가 보위 비상 대책 위원회, 삼청 교육대, 전두환 제11대 대통령, 제8차 개헌
+- 1981년: 전두환 제12대 대통령, 제5공화국
+- 1982년: 부산 미국 문화원 방화 사건
+- 1985년: 신한민주당 제1 야당 성장, 직선제 개헌 천만 인 서명 운동
+== :
+## 시험 직전 핵심 역사 연표 (계속)
+- 1987.1.14: 박종철 고문치사 사건
+- 1987.4.13: 4·13 호헌 조치
+- 1987.5.18: 천주교 정의 구현 전국 사제단의 박종철 사건 은폐·조작 폭로
+- 1987.5.27: 민주 헌법 쟁취 국민운동 본부 결성
+- 1987.6.9: 이한열 최루탄 피격 사건
+- 1987.6.10: 노태우 대통령 후보 지명, 6·10 국민대회, 6월 민주 항쟁
+- 1987.6.29: 6·29 선언
+- 1987년: 제9차 개헌, 대통령 직선제, 5년 단임제
+- 1997년: 5·18 민주화 운동 국가 기념일 지정
+- 2011년: 5·18 민주화 운동 기록물 유네스코 세계 기록 유산 등재
+== :
+## 반드시 구분해야 하는 핵심 개념
+### 1. 박정희와 전두환의 정권 장악
+- 박정희: 1961년 5·16 군사 정변 / 국가재건최고회의
+- 전두환: 1979년 12·12 군사 반란 / 국가 보위 비상 대책 위원회
+### 2. 대통령 선출 방식과 임기
+- 1962년 제5차 개헌: 직선제 / 4년 중임제
+- 1969년 제6차 개헌: 직선제 / 3선 허용
+- 1972년 제7차 개헌: 간선제 / 6년 / 중임 제한 없음
+- 1980년 제8차 개헌: 간선제 / 7년 단임제
+- 1987년 제9차 개헌: 직선제 / 5년 단임제
+== :
+## 반드시 구분해야 하는 핵심 개념
+### 3. 대통령 순서
+- 제5대: 박정희
+- 제6대: 박정희
+- 제7대: 박정희
+- 제8대: 박정희
+- 제9대: 박정희
+- 제10대: 최규하
+- 제11대: 전두환
+- 제12대: 전두환
+### 4. 전두환 정부의 탄압 정책
+삼청 교육대 · 언론사 통폐합 · 보도 지침 · 국가 보안법을 통한 탄압 · 대학교 경찰 상주 · 대학생 강제 입대
+### 5. 전두환 정부의 유화 정책
+야간 통행금지 전면 해제 · 중·고등학생 두발 자유화 · 교복 자유화
+== :
+## 반드시 구분해야 하는 핵심 개념
+### 6. 서명 운동 구분
+- 박정희 정부 시기: 개헌 청원 100만 인 서명 운동 (장준하, 백기완 등)
+- 전두환 정부 시기: 직선제 개헌 천만 인 서명 운동 (신한민주당)
+### 7. 6월 민주 항쟁의 전개 과정
+박종철 고문치사 사건 → 4·13 호헌 조치 → 박종철 사건 은폐·조작 폭로 → 민주 헌법 쟁취 국민운동 본부 결성 → 이한열 최루탄 피격 → 6·10 국민대회 → 범국민적 민주화 운동 확산 → 6·29 선언 → 제9차 개헌
+== :
+## 반드시 구분해야 하는 핵심 개념
+### 8. 헌법 개헌 순서
+- 제헌 헌법: 1948년
+- 제1차: 발췌 개헌
+- 제2차: 사사오입 개헌
+- 제3차: 의원 내각제, 양원제
+- 제4차: 반민주 행위자 처벌
+- 제5차: 대통령 중심제, 단원제
+- 제6차: 3선 개헌
+- 제7차: 유신 헌법
+- 제8차: 7년 단임제, 간선제
+- 제9차: 5년 단임제, 직선제
+== :end
+《열여덟 해의 새벽 II : 빼앗긴 봄》
+完
+`;
+
+</script>
+<script>
+// 2.5D 도트 장면들 (160x96 캔버스)
+(function(){
+const W=160,H=96;
+const hs=(a,b,c=0)=>{const v=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return v-Math.floor(v)};
+const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function sky(c,cols,h=H){const bh=Math.ceil(h/cols.length);cols.forEach((col,i)=>{R(c,0,i*bh,W,bh,col);if(i)for(let x=0;x<W;x+=2)R(c,x+((x>>1)&1),i*bh,1,1,cols[i-1])})}
+function stars(c,t,n,maxY){for(let i=0;i<n;i++)if(hs(i,3,t>>3)>.25)R(c,hs(i,1)*W,hs(i,2)*maxY,1,1,'#fff6d0')}
+function disc(c,cx,cy,r,col){for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r-y*y));R(c,cx-w,cy+y,w*2+1,1,col)}}
+function bld(c,x,y,w,h,d,f,s,tp,o={}){
+  R(c,x,y-h,w,h,f);
+  for(let i=0;i<d;i++)R(c,x+w+i,y-h-((i+1)>>1),1,h,s);
+  for(let j=0;j<d>>1;j++)R(c,x+2*j+1,y-h-1-j,w,1,tp);
+  if(o.win)for(let wy=y-h+3;wy<y-4;wy+=5)for(let wx=x+2;wx<x+w-3;wx+=4){const lit=hs(wx,wy,o.t?o.t>>5:0)<(o.lit||0);R(c,wx,wy,2,2,lit?(o.lc||'#ffd56b'):(o.dc||'rgba(0,0,0,.35)'))}
+}
+function man(c,x,y,o={}){const b=o.bob?1:0,Y=y-b,s=o.s||'#e6b88c';
+  R(c,x,Y-8,3,1,o.h||'#1b1b1b');R(c,x,Y-7,3,2,s);if(o.helm)R(c,x-1,Y-9,5,2,o.helm);
+  R(c,x,Y-5,3,3,o.b||'#eee');if(o.tie)R(c,x+1,Y-5,1,3,o.tie);R(c,x,Y-2,1,2+b,o.p||'#222');R(c,x+2,Y-2,1,2+b,o.p||'#222');
+  if(o.up)R(c,x+3,Y-11,1,6,o.arm||s)}
+function crowd(c,t,o){for(let r=0;r<o.rows;r++){const y=o.y0+r*o.dy;for(let x=o.x0+(r%2)*3;x<o.x1;x+=o.sp){const k=hs(x,r+o.y0),p=o.pal[(k*o.pal.length)|0];
+  man(c,x,y,{...p,bob:((t>>2)+x+r)%2===0,up:hs(x,r,9)<(o.up||0)})}}}
+function banner(c,x,y,w,h,col,t){R(c,x-1,y-h-2,1,h+9,'#4a2f17');R(c,x+w,y-h-2,1,h+9,'#4a2f17');
+  for(let i=0;i<w;i++)R(c,x+i,y-h+Math.round(Math.sin(i*.3+t*.25)*.8),1,h,col)}
+function tree(c,x,y,col,hi){R(c,x,y-6,2,6,'#5a3e2b');R(c,x-4,y-14,10,8,col);R(c,x-3,y-16,8,2,col);R(c,x-2,y-17,6,1,col);R(c,x-2,y-14,3,2,hi)}
+function flame(c,x,y,t){const f=(t>>1)%3;R(c,x,y,1,6,'#3a2412');R(c,x-1,y-4,3,4,'#e0392b');R(c,x,y-5-(f%2),1,2,'#ffb02e');R(c,x,y-2,1,1,'#ffe08a')}
+function fig(c,x,y,col,rim){R(c,x+1,y-26,4,5,col);R(c,x+2,y-21,2,1,col);R(c,x,y-20,6,11,col);R(c,x-1,y-19,1,9,col);R(c,x+6,y-19,1,9,col);R(c,x,y-9,2,9,col);R(c,x+4,y-9,2,9,col);
+  if(rim){R(c,x+4,y-25,1,4,rim);R(c,x+6,y-19,1,9,rim);R(c,x+5,y-9,1,9,rim)}}
+function figC(c,x,y,o){const hg=o.kid?21:26,top=y-hg,s=o.s||'#e6b88c',hc=o.h||'#1b1b1b',bh=o.kid?8:11;
+  R(c,x+1,top,4,5,o.back?hc:s);R(c,x+1,top,4,2,hc);if(o.long){R(c,x,top+1,1,6,hc);R(c,x+5,top+1,1,6,hc)}
+  if(!o.back)R(c,x+(o.left?1:4),top+2,1,1,'#2a1a10');
+  R(c,x+2,top+5,2,1,s);R(c,x,top+6,6,bh,o.b);R(c,x-1,top+7,1,bh-2,o.b);R(c,x+6,top+7,1,bh-2,o.b);R(c,x-1,top+5+bh,1,1,s);R(c,x+6,top+5+bh,1,1,s);
+  if(o.tie)R(c,x+2,top+6,2,6,o.tie);const lh=hg-6-bh;R(c,x,top+6+bh,2,lh,o.p);R(c,x+4,top+6+bh,2,lh,o.p)}
+function big(c,x,y,f,k=2){c.save();c.translate(x,y);c.scale(k,k);f();c.restore()}
+function figB(c,x,y,o){big(c,x,y,()=>figC(c,0,0,o))}
+function wire(c,y){for(let x=0;x<W;x++){const yy=y-Math.abs((x%10)-5)*.6;R(c,x,yy,1,1,'#3a3a3a');if(x%5===0){R(c,x-1,yy,3,1,'#6a6a6a');R(c,x,yy-1,1,3,'#6a6a6a')}}}
+function grain(c,n,col){for(let i=0;i<n;i++)R(c,Math.random()*W,Math.random()*H,1,1,col)}
+function glow(c,x,y,w,h,a,col='255,215,140'){c.fillStyle=`rgba(${col},${a})`;c.fillRect(x,y,w,h)}
+function tank(c,x,y,g){R(c,x,y-3,34,4,'#141414');for(let i=0;i<5;i++)R(c,x+2+i*6,y-2,3,2,'#3a3a3a');
+  bld(c,x+1,y-3,30,6,10,g[0],g[1],g[2]);bld(c,x+9,y-9,12,5,6,g[3],g[1],g[2]);R(c,x+21,y-12,16,1,'#22281a')}
+const G=['#4d5a3b','#3b4630','#62714b','#56643f'];
+const SOLD={b:'#55603e',p:'#3c432c',h:'#3c432c',helm:'#4a5636',s:'#c9a07a'};
+const STU=[{b:'#f2f2f2',p:'#1e1e2a'},{b:'#eef1f4',p:'#2a2a2a'},{b:'#2b2b38',p:'#2b2b38'},{b:'#dfe6ee',p:'#22222e'}];
+const MIX=[{b:'#6d7480',p:'#3d4048'},{b:'#d9c9a3',p:'#5a3e2b'},{b:'#b8434a',p:'#2a2a33'},{b:'#efefef',p:'#202028'},{b:'#7a5b3a',p:'#333'},{b:'#3e6a8a',p:'#2a2a33'}];
+const TIES=[{b:'#f2f2f2',p:'#2a2a3a',tie:'#a02a2a'},{b:'#dfe8f2',p:'#30303c',tie:'#2a3a7a'},{b:'#6d7480',p:'#3d4048'},{b:'#efefef',p:'#202028'},{b:'#b8434a',p:'#2a2a33'},{b:'#d9c9a3',p:'#5a3e2b'},{b:'#f2f2f2',p:'#2a2a3a',tie:'#3a6a3a'}];
+const SIL=[{b:'#0d0507',p:'#0d0507',h:'#0d0507',s:'#0d0507'}];
+
+function campusBG(c){sky(c,['#7fb6dc','#9cc8e4','#bcdbea','#e6e4cf'],60);
+  for(let x=0;x<W;x++){const h=10+Math.sin(x*.06)*4+Math.sin(x*.17+1)*2;R(c,x,56-h,1,h+6,'#7f9a74')}
+  bld(c,10,62,60,22,16,'#cdb89a','#a99579','#e2d6bc',{win:1,lit:.1,dc:'#4a5560'});
+  bld(c,32,62,12,40,8,'#d6c3a4','#b09c7e','#eadcc2');R(c,36,28,5,5,'#f4f0e4');R(c,38,29,1,3,'#222');R(c,38,31,2,1,'#222');
+  bld(c,104,62,38,16,14,'#c2b294','#a19275','#d8ccb0',{win:1,lit:.1,dc:'#4a5560'});
+  [4,86,98,150].forEach(x=>tree(c,x,64,'#e3b42c','#f5d468'));
+  R(c,0,62,W,34,'#a59c8c');R(c,0,62,W,1,'#8a8273')}
+
+const street=o=>(c,t)=>{
+  sky(c,o.sky,66);if(o.stars)stars(c,t,22,30);
+  (o.b||[[0,22,30],[26,26,22],[56,20,38],[80,30,26],[114,22,34],[140,22,24]]).forEach(([x,w,h])=>bld(c,x,66,w,o.tall?h+14:h,10,o.col[0],o.col[1],o.col[2],{win:1,lit:o.lit||0,t,lc:o.lc,dc:o.dc}));
+  if(o.neon)[[6,40,'#ff4f8a'],[60,30,'#4fe0ff'],[118,36,'#ffd23f'],[86,44,'#7dff6a']].forEach(([x,y,col],i)=>R(c,x,y,12,3,((t>>3)+i)%3?col:'#555'));
+  if(o.blossom)[0,30,52,96,124,150].forEach(x=>tree(c,x,68,'#f2b8c8','#fde2ea'));
+  R(c,0,66,W,30,o.g||'#8f8a80');R(c,0,66,W,1,'rgba(0,0,0,.2)');
+  if(o.fountain){disc(c,80,76,14,'#cfc8b8');disc(c,80,76,11,'#6fa4c8');R(c,79,64,2,12,'#cfe6f4');R(c,77,64,6,1,'#e6f4fc')}
+  if(o.pre)o.pre(c,t);
+  if(o.pal)crowd(c,t,{x0:o.x0||2,x1:o.x1||160,y0:o.y0||72,rows:o.rows||4,dy:5,sp:o.sp||6,pal:o.pal,up:o.up||0});
+  (o.ban||[]).forEach(([x,y,w])=>banner(c,x,y,w,7,'#f6f3ea',t));
+  if(o.pal&&o.front)crowd(c,t,{x0:0,x1:o.x1||160,y0:94,rows:1,dy:5,sp:7,pal:o.pal,up:o.up||0});
+  if(o.confetti)for(let i=0;i<30;i++){const x=(hs(i,1)*W+Math.sin(t*.1+i)*3)|0,y=((hs(i,2)*60+t*.5)%66)|0;R(c,x,y,1,2,'#f6f3ea')}
+  if(o.post)o.post(c,t)};
+
+const hall=o=>(c,t)=>{R(c,0,0,W,H,o.wall||'#3a2e28');R(c,0,0,W,8,'#22191a');
+  for(let x=10;x<W;x+=24)R(c,x,2,6,2,'#ffe6a8');
+  R(c,36,12,88,10,o.ban||'#7a1f1f');R(c,36,22,88,1,'rgba(0,0,0,.4)');
+  bld(c,26,50,104,8,10,'#6a4a30','#4e3622','#80603e');bld(c,72,44,14,10,4,'#8a6a40','#6a4f2e','#a8844f');
+  if(o.board){R(c,128,12,26,24,'#0c0c0c');R(c,129,13,24,22,'#1a2a1a')}
+  R(c,0,58,W,38,'#2a2220');
+  for(let r=0;r<6;r++){const y=60+r*6;for(let x=3+(r%2)*3;x<157;x+=6){R(c,x,y,3,3,'#141010');R(c,x-1,y+3,5,3,o.suit||'#2a2a33')}}
+  glow(c,60,0,40,58,.06)};
+
+const room=o=>(c,t)=>{R(c,0,0,W,66,o.wall||'#6a5a48');for(let x=0;x<W;x+=8)R(c,x,0,1,66,'rgba(0,0,0,.06)');
+  R(c,0,66,W,30,o.floor||'#4a3a2a');for(let y=70;y<96;y+=5)R(c,0,y,W,1,'rgba(0,0,0,.15)');
+  if(o.win){const[x,y,w,h]=o.win;R(c,x-2,y-2,w+4,h+4,'#2a1f16');R(c,x,y,w,h,o.night?'#18203c':'#cfe0ea');
+    if(o.night){for(let i=0;i<8;i++)R(c,x+hs(i,1)*w,y+hs(i,2)*h*.5,1,1,'#fff6d0');for(let i=0;i<5;i++)bld(c,x+i*(w/5),y+h,w/5-2,6+hs(i,3)*10,0,'#10152a','#10152a','#10152a',{win:1,lit:.4,t,lc:'#ffcf73'})}
+    else R(c,x,y+h-6,w,6,'#b7c9a2');
+    R(c,x+w/2-1,y,2,h,'#2a1f16');R(c,x,y+h/2-1,w,2,'#2a1f16')}
+  if(o.lamp)glow(c,0,0,W,96,.05);
+  o.draw(c,t)};
+function tvset(c,x,y,t){bld(c,x,y,24,18,6,'#3a2a1c','#2c1f13','#5a4128');const f=hs(t>>1,4)>.5;R(c,x+3,y-15,16,11,f?'#a8d0ee':'#c2def4');R(c,x+3,y-15,16,1,'rgba(255,255,255,.5)');
+  R(c,x+21,y-13,2,2,'#c9a24f');R(c,x+21,y-9,2,2,'#c9a24f');R(c,x+8,y-23,1,5,'#222');R(c,x+14,y-23,1,5,'#222');glow(c,x-20,y-30,60,40,f?.08:.05,'170,210,240')}
+
+const S={
+radio(c,t){R(c,0,0,W,70,'#7a5c3c');for(let y=4;y<70;y+=6)for(let x=(y%12)?3:0;x<W;x+=6)R(c,x,y,1,1,'#6e5233');
+  R(c,0,70,W,26,'#5a4128');for(let y=74;y<96;y+=5)R(c,0,y,W,1,'#4c3620');
+  R(c,12,8,44,34,'#3b2a1a');R(c,14,10,40,30,'#e6cf9c');R(c,14,10,40,12,'#d4b47e');R(c,33,10,2,30,'#3b2a1a');R(c,14,24,40,2,'#3b2a1a');
+  c.fillStyle='rgba(230,207,156,.14)';for(let k=0;k<30;k++)c.fillRect(14+k,40+k,40,1);
+  bld(c,58,82,44,6,12,'#3b2a1a','#2c1f13','#5a4128');
+  bld(c,68,76,22,12,6,'#4a3220','#3b2a1a','#6a4a30');for(let i=0;i<4;i++)for(let j=0;j<3;j++)R(c,70+i*3,66+j*3,1,1,'#2a1c10');R(c,84,66,4,4,'#e6cf9c');R(c,85,67,1,2,'#3b2a1a');
+  for(let k=0;k<3;k++){const r=5+((t*.4+k*6)%18);for(let a=-2.5;a<=-.6;a+=.12)R(c,80+Math.cos(a)*r,62+Math.sin(a)*r,1,1,r>18?'#a07c52':'#f2dfb0')}
+  R(c,34,54,6,6,'#c9a876');R(c,34,53,6,2,'#2c1f13');R(c,32,60,10,12,'#e6cf9c');R(c,32,72,14,4,'#3b2a1a');R(c,44,72,3,10,'#3b2a1a');R(c,42,62,6,2,'#c9a876');
+  R(c,116,60,5,5,'#c9a876');R(c,116,59,5,2,'#2c1f13');R(c,115,65,7,9,'#efe0b8');R(c,106,74,14,3,'#3b2a1a');R(c,106,74,3,8,'#3b2a1a');R(c,111,66,5,2,'#c9a876');
+  grain(c,90,'rgba(40,25,10,.25)')},
+busan(c,t){campusBG(c);
+  crowd(c,t,{x0:2,x1:160,y0:70,rows:4,dy:5,sp:6,pal:STU,up:.35});
+  banner(c,22,80,40,8,'#f6f3ea',t);banner(c,98,86,44,8,'#f6f3ea',t);
+  crowd(c,t,{x0:0,x1:160,y0:94,rows:1,dy:5,sp:7,pal:STU,up:.4})},
+campus(c,t){campusBG(c);R(c,56,80,48,3,'#6a4a2a');R(c,58,83,2,6,'#4a3a2a');R(c,100,83,2,6,'#4a3a2a');
+  figB(c,56,98,{b:'#f2f2f2',p:'#1e1e2a'});figB(c,92,98,{b:'#2b2b38',p:'#2b2b38',left:1});
+  },
+map(c,t){R(c,0,0,W,H,'#2c6e9e');
+  for(let i=0;i<70;i++)R(c,(hs(i,5)*W+t*.3)%W,hs(i,6)*H,3,1,'#4f93c2');
+  const co=x=>46+Math.sin(x*.09)*5+(x>100?(x-100)*.3:0);
+  for(let x=0;x<W;x++){const cy=co(x);R(c,x,0,1,cy,'#a7bd73');R(c,x,cy,1,1,'#e9dca0')}
+  for(let i=0;i<50;i++){const x=hs(i,7)*W,y=hs(i,8)*co(x)-4;R(c,x,y,4,2,'#8ea85e');R(c,x+1,y-1,2,1,'#c3d38f')}
+  for(let i=0;i<6;i++)R(c,20+i*22+hs(i,4)*8,64+hs(i,2)*22,3,2,'#a7bd73');
+  const city=(x,y)=>{R(c,x-3,y-3,2,4,'#e8e4da');R(c,x,y-5,2,6,'#f6f3ea');R(c,x+3,y-2,2,3,'#d9d4c8')};
+  city(120,42);city(60,37);
+  for(let k=0;k<=1;k+=.035){const px=118+(64-118)*k,py=40+(35-40)*k-Math.sin(k*Math.PI)*12;R(c,px,py,2,2,(((k*28)|0)+(t>>1))%4===0?'#ffef9a':'#e0392b')}
+  flame(c,126,38,t);flame(c,54,32,t)},
+citizens(c,t){sky(c,['#3b3a63','#6d4a6b','#b8616a','#e48a60','#f3b56f'],64);
+  [[0,30,26],[34,28,32],[66,40,22],[108,34,28],[144,24,22]].forEach(([x,w,h],i)=>{
+    bld(c,x,64,w,h,12,['#6b5a6e','#4f4458','#8a7486'][i%3],'#3c3344','#9a8a98',{win:1,lit:.6,t});
+    for(let k=0;k<w-4;k++)R(c,x+2+k,54,1,3,k%4<2?'#d8403a':'#f0e6d6')});
+  R(c,0,64,W,32,'#5d5560');
+  glow(c,18,44,26,26,.16);glow(c,118,44,26,26,.16);
+  R(c,30,44,1,22,'#1c1c1c');R(c,28,43,5,2,'#ffe7a0');R(c,130,44,1,22,'#1c1c1c');R(c,128,43,5,2,'#ffe7a0');
+  crowd(c,t,{x0:2,x1:160,y0:72,rows:5,dy:5,sp:6,up:.4,pal:[...MIX,...TIES.slice(0,2)]})},
+martial(c,t){sky(c,['#0f1527','#172036','#222d46'],66);stars(c,t,18,30);
+  const a=Math.sin(t*.04)*.6;c.fillStyle='rgba(225,235,255,.08)';for(let k=0;k<64;k++)c.fillRect(Math.round(22+k*(.5+a)-k*.2),62-k,Math.round(k*.4+2),1);
+  [[0,22,30],[26,18,40],[48,28,24],[82,20,36],[108,30,28],[142,18,44]].forEach(([x,w,h])=>bld(c,x,66,w,h,10,'#1d2536','#151b28','#2a3448',{win:1,lit:.12,t,dc:'#0e131e'}));
+  R(c,0,66,W,30,'#2a2f38');for(let x=4;x<W;x+=12)R(c,x,78,6,1,'#4a505c');
+  bld(c,10,90,46,12,12,G[0],G[1],G[2]);bld(c,24,78,12,6,6,G[3],G[1],G[2]);R(c,36,74,16,1,'#2d3322');
+  for(let i=0;i<4;i++){R(c,13+i*11,90,7,3,'#0d0d0d');R(c,14+i*11,89,5,1,'#333')}
+  for(let r=0;r<2;r++)for(let i=0;i<11;i++){const x=66+i*8+r*4,y=84+r*8;man(c,x,y,SOLD);R(c,x+3,y-11,1,7,'#151515')}},
+wisu(c,t){sky(c,['#7d8792','#98a1a9','#b6bbbd'],66);
+  bld(c,36,66,84,26,14,'#b9b0a0','#958c7e','#cfc6b4',{win:1,dc:'#5b6470'});
+  R(c,70,46,4,20,'#8a8172');R(c,88,46,4,20,'#8a8172');R(c,68,44,26,3,'#6f675a');
+  R(c,0,66,W,30,'#8b877f');
+  for(let i=0;i<15;i++){const x=6+i*10;man(c,x,84,{...SOLD,bob:((t>>3)+i)%5===0});R(c,x+3,73,1,7,'#151515')}
+  wire(c,92);wire(c,95)},
+conflict(c,t){R(c,0,0,W,H,'#16110d');R(c,0,0,W,62,'#2a2119');for(let x=0;x<W;x+=12)R(c,x,0,1,62,'#211912');
+  R(c,122,8,26,30,'#0f1830');for(let y=10;y<38;y+=3)R(c,122,y,26,1,'#1d2740');
+  R(c,80,0,1,10,'#0a0a0a');R(c,74,10,13,4,'#7a6a40');R(c,76,14,9,1,'#ffe3a0');
+  c.fillStyle=hs(t>>2,1)>.92?'rgba(255,210,130,.05)':'rgba(255,210,130,.11)';for(let k=0;k<56;k++)c.fillRect(Math.round(74-k*.8),15+k,Math.round(13+k*1.6),1);
+  R(c,0,62,W,34,'#1d1712');
+  R(c,52,51,6,6,'#0b0907');R(c,49,57,12,8,'#0b0907');R(c,57,52,1,5,'#6b5640');
+  R(c,98,50,6,6,'#0b0907');R(c,95,56,12,9,'#0b0907');R(c,98,51,1,5,'#6b5640');
+  bld(c,34,80,86,5,18,'#5a3a22','#3f2a18','#7a5232');
+  R(c,60,67,2,3,'#c8d8e0');R(c,70,68,2,3,'#c8d8e0');R(c,90,66,5,1,'#8a8a8a');
+  for(let k=0;k<6;k++)R(c,92+Math.round(Math.sin((t+k*5)*.15)*1.5),63-k*3-((t>>1)%3),1,2,'rgba(200,200,200,.45)');
+  fig(c,16,94,'#0b0907','#6b5640');fig(c,136,94,'#0b0907','#6b5640')},
+night(c,t){sky(c,['#090d1d','#0f1530','#16203f','#1d2a4c'],72);stars(c,t,40,46);
+  disc(c,132,16,7,'#f1e9c8');R(c,129,14,2,2,'#d8cfae');R(c,134,18,2,1,'#d8cfae');
+  for(let x=0;x<W;x++){const h=6+hs(x>>2,9)*10;R(c,x,72-h,1,h,'#0a0f1a')}
+  bld(c,34,80,72,16,14,'#cfc6b2','#9a907c','#3a3a3a');
+  for(let k=0;k<9;k++)R(c,28+k,64-k,98-k*2,1,'#2a2f3b');R(c,25,61,3,2,'#2a2f3b');R(c,125,61,3,2,'#2a2f3b');R(c,36,55,80,1,'#3b4252');
+  const flash=(t%24)>=15&&(t%24)<17;
+  for(let i=0;i<4;i++){const x=40+i*16,lit=i===2;R(c,x,68,10,8,lit?(flash?'#ffffff':'#ffd27a'):'#6e6656');R(c,x+5,68,1,8,'#3a342a');R(c,x,72,10,1,'#3a342a');
+    if(lit)glow(c,x-6,62,22,20,flash?.25:.12,flash?'255,255,255':'255,210,120')}
+  R(c,0,84,W,5,'#3a3630');R(c,0,83,W,1,'#22252e');R(c,0,89,W,7,'#121419')},
+sunset(c,t){sky(c,['#25163a','#4d1f47','#8e2f4c','#cf5446','#f08a4a','#f7b765'],74);
+  disc(c,80,74,24,'#ffd27a');for(let k=0;k<5;k++)R(c,54,58+k*4,52,1+(k>>1),'#f2a052');
+  [[0,16,18],[20,12,26],[36,22,14],[104,18,22],[126,14,30],[144,16,16]].forEach(([x,w,h])=>bld(c,x,74,w,h,8,'#1a0f1c','#140b16','#22142a',{win:1,lit:.15,t,lc:'#f6a84f',dc:'#1a0f1c'}));
+  R(c,0,74,W,22,'#1a0f1c');
+  R(c,14,88,132,1,'#f7c98a');R(c,14,85,1,7,'#f7c98a');R(c,145,85,1,7,'#f7c98a');
+  R(c,14+((t*.6)%131)-1,87,3,3,'#ffe9b8')},
+narrator(c,t){R(c,0,0,W,H,'#262a3c');R(c,62,8,84,56,'#3a3f55');
+  c.save();c.beginPath();c.rect(65,11,78,50);c.clip();R(c,65,11,78,50,'#18203c');stars(c,t,30,30);
+  [[64,12,20],[78,10,28],[90,14,18],[106,12,32],[120,16,22],[134,12,26]].forEach(([x,w,h])=>bld(c,x,62,w,h,6,'#10152a','#0b1020','#1a2140',{win:1,lit:.3,t,lc:'#ffcf73',dc:'#0c1224'}));c.restore();
+  R(c,103,8,2,56,'#3a3f55');R(c,62,34,84,2,'#3a3f55');
+  R(c,0,80,W,16,'#1c1f2c');
+  bld(c,6,86,40,16,10,'#4a3524','#38281b','#5d4430');R(c,12,67,22,3,'#e8e2d2');R(c,14,68,9,1,'#222');R(c,25,68,6,1,'#777');
+  R(c,40,60,1,8,'#1a1a1a');R(c,37,58,7,3,'#c0a060');glow(c,28,61,26,8,.1);
+  R(c,96,46,6,6,'#151515');R(c,94,52,10,15,'#d8d6cf');R(c,93,53,1,11,'#d8d6cf');R(c,104,53,1,11,'#d8d6cf');R(c,94,67,4,15,'#2a2a33');R(c,100,67,4,15,'#2a2a33');
+  R(c,103,53,1,13,'#9fb2d8');R(c,101,47,1,4,'#9fb2d8')},
+growth(c,t){sky(c,['#9fc7e6','#bcd9ee','#dcebf2'],60);
+  for(let x=0;x<W;x++){const h=6+Math.sin(x*.05+2)*3;R(c,x,60-h,1,h,'#8fb07a')}
+  bld(c,4,62,44,14,12,'#9a8f84','#7c7268','#b3a99c',{win:1,dc:'#6a625a'});
+  R(c,14,30,4,22,'#8a5a4a');R(c,30,24,4,28,'#8a5a4a');R(c,14,33,4,1,'#eee4d4');R(c,30,27,4,1,'#eee4d4');
+  for(let i=0;i<10;i++){const ph=(t*.5+i*4)%40,s=i%2;disc(c,(s?32:16)+ph*.5,(s?22:28)-ph*.55,1+(ph/12|0),'rgba(225,225,225,.55)')}
+  for(let i=0;i<5;i++)bld(c,86+i*15,62,11,22+i*5,6,'#ece8de','#c4bfb3','#f6f3ea',{win:1,lit:.4,dc:'#9aa4ae',lc:'#6f8fb0'});
+  R(c,0,62,W,4,'#7c9a5a');R(c,0,66,W,12,'#55595f');R(c,0,66,W,1,'#ddd');R(c,0,77,W,1,'#ddd');
+  for(let x=(t%8)-8;x<W;x+=8)R(c,x,71,4,1,'#f2d24a');
+  const car=(x,y,col)=>{R(c,x,y,8,3,col);R(c,x+2,y-1,4,1,col);R(c,x+3,y-1,2,1,'#bfe0f5');R(c,x+1,y+3,2,1,'#111');R(c,x+5,y+3,2,1,'#111')};
+  ['#d8403a','#2f6db0','#f0c040','#e8e8e8','#3a8a5a'].forEach((col,i)=>{car(((t*1.2+i*37)%190)-12,67,col);car(W-((t*.9+i*41)%190),73,['#e8e8e8','#8a5ab0','#d8403a','#333','#f08a30'][i])});
+  R(c,0,78,W,18,'#7c9a5a');for(let y=80;y<96;y+=3)R(c,0,y,W,1,'#6a8a4a')},
+rights(c,t){R(c,0,0,W,H,'#1e1618');R(c,0,72,W,24,'#2c2022');
+  R(c,41,13,84,64,'#0c0809');R(c,38,10,84,64,'#e9e3d3');R(c,44,14,72,5,'#1d1d1d');R(c,44,21,72,1,'#1d1d1d');
+  for(let y=25;y<72;y+=3)for(let col=0;col<2;col++){const x=44+col*38,k=hs(y,col);R(c,x,y,34,1,'#9a958a');if(k>.62)R(c,x,y-1,Math.round(34*(.5+k*.5)),3,'#121212')}
+  wire(c,86);wire(c,93)},
+news(c,t){R(c,0,0,W,H,'#4a3626');for(let y=0;y<H;y+=4)R(c,0,y,W,1,'rgba(0,0,0,.08)');
+  R(c,29,7,106,88,'rgba(0,0,0,.4)');R(c,26,4,106,88,'#ece6d6');R(c,30,8,98,1,'#222');R(c,30,24,98,1,'#222');
+  R(c,30,28,40,30,'#8a857a');R(c,44,34,10,10,'#4a463e');R(c,40,44,18,14,'#4a463e');
+  for(let y=28;y<88;y+=3){R(c,74,y,54,1,'#9a958a')}for(let y=62;y<88;y+=3)R(c,30,y,40,1,'#9a958a');
+  glow(c,0,0,W,H,.05)},
+dawn(c,t){sky(c,['#1c2a4b','#34467a','#7a77a2','#d99a8e','#f6cf98'],60);
+  disc(c,80,60,11+((t>>3)%3),'rgba(255,230,170,.35)');disc(c,80,60,10,'#fff0c4');
+  R(c,0,60,W,36,'#2d3b2e');for(let y=62;y<96;y+=3)R(c,0,y,W,1,'#26332a');
+  for(let y=60;y<96;y++){const k=(y-60)/36,hw=2+k*42;R(c,80-hw,y,hw*2,1,'#55545e');if(Math.floor(1/(k+.06)*3-t*.25)%2===0)R(c,80-k*1.5,y,1+k*3,1,'#e8d89a')}
+  fig(c,77,95,'#15151c','#f6cf98');
+  for(let i=0;i<3;i++){const x=(40+i*16+t*.3)%W,y=22+i*4,f=(t>>2)%2;R(c,x,y,1,1,'#1c2a4b');R(c,x+1,y+f,1,1,'#1c2a4b');R(c,x+2,y,1,1,'#1c2a4b')}},
+crowd(c,t){sky(c,['#2a1020','#521a26','#8d2629','#c7472d','#ea8240'],70);
+  [[0,18,30],[20,14,40],[38,26,24],[70,16,34],[90,24,28],[118,14,44],[136,24,30]].forEach(([x,w,h])=>bld(c,x,70,w,h,8,'#1f0d14','#170a0f','#2a121a',{win:1,lit:.2,t,lc:'#ffb45a',dc:'#1a0b10'}));
+  R(c,0,70,W,26,'#14080c');
+  crowd(c,t,{x0:0,x1:160,y0:72,rows:2,dy:4,sp:5,pal:SIL,up:.5});
+  banner(c,30,78,40,7,'#efe4d2',t);banner(c,100,74,36,7,'#efe4d2',t);
+  flame(c,14,72,t);flame(c,88,70,t);flame(c,148,73,t);
+  crowd(c,t,{x0:0,x1:160,y0:82,rows:3,dy:5,sp:5,pal:SIL,up:.5})},
+march:street({sky:['#8fb8d8','#aecbe0','#d6e2e6'],col:['#b9a98f','#a8977c','#cdbfa5'],g:'#9a9284',pal:STU,up:.4,ban:[[24,80,40],[100,84,40]],front:1}),
+spring:street({sky:['#a9cfe8','#c4def0','#eef0e4'],col:['#d8cbb5','#bfb29c','#e6dcc8'],g:'#a8a294',blossom:1,pal:[...STU,{b:'#e9b8c4',p:'#3a3a4a'},{b:'#8fa8c8',p:'#2a2a33'}],up:.4,ban:[[24,82,40],[100,86,40]],front:1}),
+june:street({sky:['#20203c','#43355a','#9a5a62','#e08a62'],col:['#2a2c3e','#20212f','#3a3c50'],tall:1,lit:.55,g:'#3a3640',pal:TIES,up:.5,ban:[[24,81,40],[98,85,40]],front:1,confetti:1}),
+gwangju:street({sky:['#5a4a6a','#9a6a72','#e0a078','#f4c890'],col:['#b0a490','#948874','#c8bca6'],g:'#8a8478',b:[[0,24,24],[28,40,30],[110,30,26],[144,20,20]],fountain:1,pal:MIX,up:.45,y0:80,rows:3,front:1}),
+plaza:street({sky:['#2a3352','#5a5f80','#b49aa2','#e9c3a0'],col:['#7a7268','#5f584f','#8e867a'],g:'#6a665e',b:[[0,24,24],[28,40,30],[110,30,26],[144,20,20]],fountain:1,
+  post:(c,t)=>{for(let i=0;i<14;i++)R(c,hs(i,4)*W,74+hs(i,5)*20,3,2,'#e6e0d0');for(let i=0;i<3;i++){const x=(30+i*20+t*.4)%W;R(c,x,18+i*5,3,1,'#2a3352')}}}),
+nightcity:street({sky:['#0e1026','#1a1a3a','#2a2448'],stars:1,col:['#2e2e44','#222234','#3c3c56'],tall:1,lit:.75,g:'#2e2c36',neon:1,pal:[{b:'#e84a6a',p:'#2a2a4a'},{b:'#f2d24a',p:'#3a3a3a'},{b:'#5ad0e8',p:'#2a2a3a'},{b:'#f2f2f2',p:'#5a4a8a'},{b:'#9a6ad8',p:'#2a2a33'}],rows:3,y0:80,front:1}),
+clash:street({sky:['#6a6e78','#8a8e96','#a8aab0'],col:['#7a766e','#625e58','#8e8a82'],g:'#6e6a64',pal:MIX,up:.5,x1:84,rows:4,y0:74,
+  post:(c,t)=>{for(let r=0;r<2;r++)for(let i=0;i<7;i++){const x=96+i*9+r*4,y=86+r*8;man(c,x,y,{b:'#3e4a3e',p:'#2a302a',h:'#222',helm:'#2a2a2a'});R(c,x-2,y-8,3,7,'#c8d0d8');R(c,x-2,y-8,3,1,'#fff')}}}),
+gas:street({sky:['#7e8288','#9a9ea4','#b8babe'],col:['#8a847a','#706a62','#9e988e'],g:'#77736c',pal:MIX,up:.5,rows:3,y0:78,front:1,
+  post:(c,t)=>{for(let i=0;i<12;i++){const ph=(t*.3+i*9)%60;disc(c,(hs(i,1)*W+ph*.6)%W,80-ph*.6,3+(ph/10|0),`rgba(240,240,236,${.55-ph/140})`)}}}),
+arrest:street({sky:['#0b1020','#141c33','#1e2944'],stars:1,col:['#1a2030','#121722','#242c3e'],lit:.1,g:'#23262c',
+  post:(c,t)=>{bld(c,60,90,44,16,10,'#d8dce0','#a8acb0','#e8ecf0');R(c,60,80,44,3,'#2a4a8a');R(c,64,77,8,4,'#1a2230');R(c,76,77,8,4,'#1a2230');R(c,90,77,8,4,'#1a2230');
+    const b=(t>>1)%2;R(c,76,72,4,2,b?'#ff3030':'#5a1010');R(c,82,72,4,2,b?'#3050ff':'#10105a');glow(c,60,56,50,40,.07,b?'255,60,60':'60,80,255');
+    for(let i=0;i<4;i++)man(c,20+i*9,92,{b:'#1a1a22',p:'#111',h:'#111',helm:i%2?'#2a2a2a':0});man(c,124,92,{b:'#e8e4da',p:'#222'});man(c,132,92,{b:'#1a1a22',p:'#111',helm:'#2a2a2a'})}}),
+troops:street({sky:['#9aa6b0','#b4bcc2','#ccd0d0'],col:['#a8a090','#8a8274','#beb6a6'],g:'#8e8a82',
+  post:(c,t)=>{for(let r=0;r<2;r++)for(let i=0;i<7;i++){const x=96+i*9-((t>>1)%3)+r*4,y=82+r*8;man(c,x,y,SOLD);R(c,x-1,y-10,1,6,'#2a2a2a')}
+    for(let i=0;i<6;i++){const x=10+i*12+((t>>1)%2),y=86+(i%2)*6;man(c,x,y,{...SIL[0],b:'#3a3a44',p:'#2a2a33'})}}}),
+fire:street({sky:['#1a0e14','#3a1818','#6a2a1e'],col:['#2a1a1a','#1e1212','#3a2420'],b:[[0,24,26],[28,22,20],[60,40,40],[118,20,24],[142,20,30]],lit:0,g:'#24181a',
+  post:(c,t)=>{for(let i=0;i<14;i++){const ph=(t*.4+i*6)%70;disc(c,80+Math.sin(i+ph*.05)*6+ph*.15,26-ph*.4+10,2+(ph/12|0),'rgba(70,60,60,.55)')}
+    for(let wy=32;wy<62;wy+=6)for(let wx=63;wx<96;wx+=6)R(c,wx,wy,3,3,hs(wx,wy,t>>1)>.4?'#ff9a3a':'#c84a1a');glow(c,50,20,64,50,.12,'255,120,40')}}),
+hall:hall({suit:'#2a2a33'}),
+mil:hall({suit:'#4a5636',ban:'#2f3a22',wall:'#2e2a24'}),
+annex:hall({suit:'#2a2a33',wall:'#1e1a1c',ban:'#3a2a2a',board:1}),
+tanks(c,t){sky(c,['#2a3152','#4a5070','#8a7f8e','#d1a98a'],66);
+  [[0,20,26],[24,26,36],[54,18,22],[78,30,30],[112,20,40],[136,24,28]].forEach(([x,w,h])=>bld(c,x,66,w,h,10,'#3a3f52','#2e3242','#4a5064',{win:1,lit:.05,t}));
+  R(c,0,66,W,30,'#4a4a50');for(let x=(t%12)-12;x<W;x+=12)R(c,x,80,6,1,'#7a7a80');
+  tank(c,96,78,G);tank(c,14,92,G);for(let i=0;i<5;i++)man(c,62+i*10,92,SOLD)},
+tanksnight(c,t){sky(c,['#0b1020','#141c33','#1e2944'],66);stars(c,t,25,36);
+  for(let s=0;s<2;s++){const a=Math.sin(t*.05+s*2)*.5;c.fillStyle='rgba(220,230,255,.07)';for(let k=0;k<60;k++)c.fillRect(Math.round((s?130:30)+k*a),62-k,Math.round(2+k*.35),1)}
+  [[0,20,26],[24,26,36],[54,18,22],[78,30,30],[112,20,40],[136,24,28]].forEach(([x,w,h])=>bld(c,x,66,w,h,10,'#161c2c','#10151f','#202839',{win:1,lit:.15,t,dc:'#0c1018'}));
+  R(c,0,66,W,30,'#22262e');tank(c,96,78,G);tank(c,14,92,G);for(let i=0;i<5;i++)man(c,62+i*10,92,SOLD)},
+vote(c,t){R(c,0,0,W,66,'#e6dcc6');R(c,0,66,W,30,'#a8946e');for(let x=0;x<W;x+=10)R(c,x,66,1,30,'rgba(0,0,0,.08)');
+  for(let i=0;i<3;i++){const x=12+i*26;R(c,x,26,20,40,'#d8d0bc');for(let k=0;k<20;k+=4)R(c,x+k,26,2,40,i===1&&(t>>3)%2?'#2f5e9a':'#3a6aa8');R(c,x,24,20,2,'#5a4a3a')}
+  bld(c,98,74,22,14,8,'#8a6a40','#6a4f2e','#a8844f');R(c,104,58,10,1,'#222');glow(c,96,40,40,40,.06);
+  [[128,92,MIX[0]],[140,92,MIX[2]],[150,92,MIX[3]]].forEach(([x,y,p])=>figC(c,x,y,{...p,left:1}));figC(c,86,92,{b:'#e8e4da',p:'#2a2a3a'})},
+globe(c,t){R(c,0,0,W,H,'#0a0f24');stars(c,t,60,96);disc(c,80,52,36,'#2a5f9e');
+  for(let y=-36;y<=36;y++){const w=Math.floor(Math.sqrt(1296-y*y));R(c,80+w-6,52+y,6,1,'#1d4a80')}
+  R(c,50,34,12,12,'#6a9a5a');R(c,54,46,7,12,'#6a9a5a');R(c,92,28,24,16,'#6a9a5a');R(c,100,44,3,7,'#6a9a5a');R(c,110,42,2,8,'#6a9a5a');R(c,96,30,10,4,'#86b276');
+  [[56,40],[101,48],[111,46]].forEach(([x,y])=>R(c,x-1,y-1,3,3,'#ffd24a'));
+  for(let k=0;k<1;k+=.04){const x=56+(101-56)*k,y=40+(48-40)*k-Math.sin(k*Math.PI)*12;if(((k*25|0)+(t>>1))%3)R(c,x,y,1,1,'#ffe9a0')}
+  const px=(t*.8)%200-20;R(c,px,14,6,1,'#dde4f0');R(c,px+2,13,2,3,'#dde4f0')},
+memo(c,t){S.conflict(c,t);R(c,62,64,36,9,'#efe8d6');for(let y=66;y<72;y+=2)R(c,64,y,30,1,'#9a958a')},
+treaty(c,t){R(c,0,0,W,66,'#d8ccb4');R(c,0,0,16,66,'#8a2a2a');R(c,144,0,16,66,'#8a2a2a');for(let x=0;x<16;x+=3){R(c,x,0,1,66,'#6a1a1a');R(c,144+x,0,1,66,'#6a1a1a')}
+  R(c,0,66,W,30,'#6a5a48');bld(c,26,86,108,6,14,'#6a4a30','#4e3622','#80603e');R(c,40,76,16,3,'#f6f3ea');R(c,104,76,16,3,'#f6f3ea');
+  figC(c,66,78,{b:'#2a2a33',p:'#2a2a33'});figC(c,86,78,{b:'#2a2a33',p:'#2a2a33',left:1});R(c,72,63,14,1,'#e6b88c');
+  if(hs(t>>1,7)>.75)glow(c,0,0,W,H,.25,'255,255,255')},
+strait(c,t){sky(c,['#3a2a4a','#7a4a5a','#d08060','#f0b070'],52);R(c,0,52,W,44,'#2a4a6a');
+  for(let i=0;i<40;i++)R(c,(hs(i,3)*W+t*.2)%W,54+hs(i,4)*40,4,1,'#4a6a8a');disc(c,80,52,8,'#ffd27a');R(c,72,52,16,44,'rgba(255,210,122,.15)');
+  for(let x=0;x<44;x++)R(c,x,46-Math.sin(x*.2)*2-(44-x)*.15,1,10,'#2a2234');for(let x=116;x<W;x++)R(c,x,46-Math.sin(x*.3)*2-(x-116)*.12,1,10,'#2a2234');
+  const sx=50+((t*.3)%60);bld(c,sx,62,12,3,4,'#1a1a24','#14141c','#22222c');R(c,sx+4,56,4,3,'#1a1a24')},
+ship(c,t){sky(c,['#8a9aac','#a8b4c0','#c6ccd2'],60);R(c,0,60,W,36,'#4a6a88');for(let i=0;i<30;i++)R(c,60+hs(i,1)*100,62+hs(i,2)*34,4,1,'#6a8aa8');
+  bld(c,68,76,86,16,10,'#7a8088','#5f656c','#9aa0a6');for(let x=72;x<150;x+=6)R(c,x,66,2,2,'#2a2e34');bld(c,96,60,26,10,6,'#8a9098','#6f757c','#aab0b6');R(c,112,40,6,12,'#3a3a3a');
+  R(c,0,74,72,22,'#7a7266');R(c,0,74,72,1,'#5a5248');
+  for(let i=0;i<8;i++)man(c,40+i*4,74-i*1.2,SOLD);
+  for(let i=0;i<3;i++)for(let k=0;k<16;k++)R(c,20+i*14+k*2.4,70-k*1.6-((k*k)/40),1,1,['#e84a4a','#f2d24a','#5aa0e8'][i]);
+  crowd(c,t,{x0:2,x1:40,y0:84,rows:3,dy:5,sp:5,pal:MIX,up:.6})},
+letter(c,t){R(c,0,0,W,H,'#6a4a30');for(let y=0;y<H;y+=6)R(c,0,y,W,1,'#5a3e26');
+  R(c,22,58,32,16,'#7a9a6a');R(c,26,54,32,16,'#9ab07a');R(c,28,57,8,8,'#c8d8a8');
+  R(c,44,24,64,40,'#efe8d6');for(let i=0;i<64;i+=6){R(c,44+i,24,3,2,'#c0403a');R(c,47+i,24,3,2,'#2f5e9a');R(c,44+i,62,3,2,'#2f5e9a');R(c,47+i,62,3,2,'#c0403a')}
+  R(c,96,28,8,9,'#c0403a');R(c,97,29,6,7,'#e8c8a0');for(let y=40;y<56;y+=4)R(c,52,y,36,1,'#9a958a');
+  R(c,104,46,40,44,'#f6f1e2');for(let y=52;y<86;y+=4)R(c,108,y,32,1,'#7a8aa8');glow(c,0,0,W,H,.06)},
+jungle(c,t){sky(c,['#9aa890','#b8c4a8','#ccd6bc'],60);
+  for(let x=0;x<W;x++)R(c,x,40-Math.sin(x*.05)*6,1,60,'#6a8a5a');for(let i=0;i<20;i++)disc(c,hs(i,1)*W,52+hs(i,2)*10,6+hs(i,3)*5|0,'#3f6a40');
+  glow(c,0,46,W,8,.25,'230,240,230');for(let i=0;i<10;i++)disc(c,hs(i,7)*W,80+hs(i,8)*10,9,'#2a4a2c');
+  for(let i=0;i<4;i++){const x=10+i*42;R(c,x,60,2,36,'#5a4a2a');for(let k=0;k<10;k++){R(c,x-k,58+k*.5,1,1,'#2f5a30');R(c,x+2+k,58+k*.5,1,1,'#2f5a30')}}
+  const hx=(t*.7)%200-30;R(c,hx,18,16,5,'#2a2e2a');R(c,hx+14,19,10,2,'#2a2e2a');R(c,hx+2,23,12,1,'#2a2e2a');R(c,hx-6+((t%2)*6),16,28,1,'#3a3e3a')},
+bluehouse(c,t){sky(c,['#070b18','#0c1226','#141c36'],70);stars(c,t,40,40);
+  for(let x=0;x<W;x++)R(c,x,30+Math.abs(x-80)*.35+Math.sin(x*.2)*2,1,70,'#0d1424');
+  for(let s=0;s<2;s++){const a=Math.sin(t*.06+s*2.5)*.6;c.fillStyle='rgba(220,230,255,.08)';for(let k=0;k<50;k++)c.fillRect(Math.round((s?120:40)+k*a),70-k,Math.round(2+k*.3),1)}
+  bld(c,46,82,68,12,12,'#d8d4c8','#a8a498','#2a58a8');for(let k=0;k<8;k++)R(c,40+k,70-k,92-k*2,1,'#2a58a8');R(c,38,68,3,2,'#2a58a8');R(c,130,68,3,2,'#2a58a8');R(c,48,62,76,1,'#5a88d8');
+  for(let i=0;i<6;i++)R(c,52+i*10,74,6,6,'#ffd27a');R(c,0,82,W,14,'#101624');for(let i=0;i<8;i++)tree(c,6+i*20,90,'#0c1a12','#16261c')},
+drill(c,t){sky(c,['#a8c8e0','#c6dcea','#e4ecee'],56);bld(c,10,56,90,22,12,'#c8bca6','#a89c86','#ddd2bc',{win:1,dc:'#6a7480'});R(c,140,16,1,40,'#888');R(c,141,16,10,6,'#e8e8e8');
+  R(c,0,56,W,40,'#c8b088');for(let r=0;r<4;r++)for(let i=0;i<12;i++){const x=20+i*10+r*2,y=70+r*7,st=((t>>2)+i)%2;man(c,x,y,{b:'#7a7a4a',p:'#5a5a3a',h:'#1b1b1b',bob:st});R(c,x+3,y-9,1,6,'#3a2a1a')}
+  figC(c,134,92,{b:'#4a5636',p:'#3c432c',left:1})},
+throne(c,t){R(c,0,0,W,H,'#1a1014');for(let x of[14,40,114,140])R(c,x,0,8,96,'#2a1a1e');
+  for(let y=50;y<96;y++){const hw=8+(y-50)*.9;R(c,80-hw,y,hw*2,1,'#7a1a1a')}
+  c.fillStyle='rgba(255,230,170,.08)';for(let k=0;k<60;k++)c.fillRect(Math.round(74-k*.4),k,Math.round(12+k*.8),1);
+  R(c,70,18,20,28,'#c9a24f');R(c,72,14,16,4,'#c9a24f');R(c,78,10,4,4,'#f0d080');R(c,72,20,16,22,'#8a1a1a');R(c,66,42,28,6,'#c9a24f');R(c,64,34,4,14,'#b08a3a');R(c,92,34,4,14,'#b08a3a');R(c,66,48,3,8,'#8a6a2a');R(c,91,48,3,8,'#8a6a2a');
+  R(c,70,18,1,28,'#f0d080');R(c,66,42,28,1,'#f0d080')},
+crack(c,t){S.throne(c,t);c.fillStyle='#0a0608';let x=80,y=10;for(let k=0;k<30;k++){x+=hs(k,2)>.5?1:-1;y+=2;c.fillRect(x,y,1,2)}x=60;y=0;for(let k=0;k<24;k++){x+=hs(k,4)>.4?1:-1;y+=2;c.fillRect(x,y,1,2)}
+  for(let i=0;i<6;i++)R(c,60+hs(i,1)*40,((t*.8+i*16)%96),1,2,'#c9a24f')},
+peninsula(c,t){R(c,0,0,W,H,'#3a7aa8');for(let i=0;i<50;i++)R(c,(hs(i,1)*W+t*.2)%W,hs(i,2)*H,3,1,'#5a9ac4');R(c,30,0,110,12,'#9db56a');
+  for(let y=10;y<88;y++){const L=72-Math.sin(y*.11)*3+(y>50?(y-50)*.15:0),Rr=100-(y>20?(y-20)*.12:0)+Math.sin(y*.17)*2;R(c,L,y,Rr-L,1,'#a7bd73')}
+  R(c,72,90,6,2,'#a7bd73');for(let x=68;x<104;x+=4)R(c,x,38,2,1,'#e0392b');
+  const f=(t>>2)%2,dx=40+Math.sin(t*.05)*6;R(c,dx,28,6,3,'#fff');R(c,dx+6,27,2,2,'#fff');R(c,dx+8,28,1,1,'#f0a030');R(c,dx+1,f?24:30,4,f?4:2,'#f4f4f4')},
+seanight(c,t){sky(c,['#060a16','#0b1124','#121a32'],54);stars(c,t,40,50);disc(c,36,18,5,'#e8e0c0');R(c,0,54,W,42,'#0d1828');
+  for(let i=0;i<50;i++)R(c,(hs(i,3)*W+t*.3)%W,56+hs(i,4)*38,4,1,'#1c2c44');R(c,32,56,8,40,'rgba(232,224,192,.08)');
+  const bx=90+Math.sin(t*.05)*3,by=74+Math.sin(t*.1);bld(c,bx,by,34,5,6,'#4a5262','#3a404e','#5e6676');bld(c,bx+18,by-5,10,6,4,'#5a6272','#444a58','#6e7686');glow(c,bx-6,by-14,50,22,.08,'232,224,192');R(c,bx+20,by-9,2,2,(t>>2)%2?'#ffd27a':'#3a3a2a')},
+petition(c,t){sky(c,['#9cc4e0','#bcd6e8','#dfe8e8'],60);bld(c,0,60,60,24,10,'#b9a98f','#a8977c','#cdbfa5',{win:1});bld(c,104,60,56,20,10,'#b9a98f','#a8977c','#cdbfa5',{win:1});
+  R(c,0,60,W,36,'#9a9284');banner(c,30,44,100,8,'#a8282a',t);
+  bld(c,40,84,80,6,10,'#8a6a40','#6a4f2e','#a8844f');R(c,44,72,76,3,'#f6f3ea');for(let x=46;x<118;x+=5)R(c,x,73,3,1,'#333');
+  crowd(c,t,{x0:2,x1:40,y0:80,rows:3,dy:5,sp:6,pal:MIX});crowd(c,t,{x0:122,x1:160,y0:80,rows:3,dy:5,sp:6,pal:MIX});
+  for(let i=0;i<4;i++)figC(c,52+i*18,96,{...MIX[i],back:1})},
+court(c,t){R(c,0,0,W,H,'#3a2618');for(let x=0;x<W;x+=10)R(c,x,0,1,60,'#2e1e12');disc(c,80,16,8,'#c9a24f');R(c,79,10,2,12,'#3a2618');R(c,74,12,12,1,'#3a2618');
+  for(let i=0;i<3;i++){const x=48+i*28;R(c,x,34,6,6,'#d8b890');R(c,x,33,6,2,'#1b1b1b');R(c,x-3,40,12,10,'#121212')}
+  bld(c,20,68,120,20,10,'#6a4a2a','#4e361e','#80603a');R(c,96,46,8,2,'#5a3a1a');R(c,99,48,2,3,'#5a3a1a');
+  R(c,0,68,W,28,'#2a1c12');for(let i=0;i<2;i++)bld(c,30+i*54,90,44,6,6,'#4a3020','#3a2418','#5a3a26');glow(c,0,0,W,H,.04)},
+newsroom(c,t){R(c,0,0,W,62,'#5a6458');R(c,10,8,40,24,'#b8ccd8');R(c,60,8,40,24,'#b8ccd8');R(c,110,8,40,24,'#b8ccd8');for(let x of[30,80,130])R(c,x,8,1,24,'#3a4440');
+  R(c,0,62,W,34,'#4a4036');
+  for(let i=0;i<3;i++){const x=10+i*50;bld(c,x,84,36,8,8,'#7a5a3a','#5a4028','#8e6a48');bld(c,x+10,76,14,4,4,'#2a2a2a','#1a1a1a','#3a3a3a');R(c,x+12,70,10,6,'#f6f3ea');for(let k=0;k<4;k++)R(c,x+2,70-k*2,8,2,k%2?'#efe8d6':'#e2dccb');
+    figC(c,x+28,94,{b:i%2?'#f2f2f2':'#dfe8f2',p:'#2a2a3a',tie:'#7a2a2a',left:1})}
+  if((t>>1)%2)R(c,30,73,2,1,'#000')},
+cathedral(c,t){sky(c,['#0b1022','#131a34','#1c2546'],80);stars(c,t,30,40);
+  bld(c,44,80,72,30,12,'#8a3a2a','#6a2a1e','#9a4a36');bld(c,68,50,24,24,8,'#8a3a2a','#6a2a1e','#9a4a36');
+  for(let k=0;k<18;k++)R(c,80-12+k*.66,50-k*2,24-k*1.33,2,'#7a3224');R(c,79,6,2,10,'#c9a24f');R(c,76,9,8,2,'#c9a24f');
+  disc(c,80,58,5,'#e8c060');R(c,74,66,12,14,'#2a1410');glow(c,60,40,40,40,.08);
+  for(let i=0;i<5;i++)R(c,48+i*12,56,4,8,'#3a1a14');R(c,0,80,W,16,'#1a1418');
+  crowd(c,t,{x0:2,x1:160,y0:86,rows:2,dy:6,sp:6,pal:SIL});for(let i=0;i<14;i++){const x=6+i*11;R(c,x+3,74+(i%2)*6,1,1,(t+i)%5?'#ffd27a':'#ffb02e')}},
+candle(c,t){R(c,0,0,W,H,'#0c0a10');for(let r=0;r<5;r++){const y=40+r*12;for(let i=0;i<10+r;i++){const x=8+i*(144/(9+r))+r*2,f=hs(i,r,t>>1)>.5;glow(c,x-4,y-10,10,10,.08);
+  R(c,x,y-5,2,6,'#efe6d0');R(c,x,y-7-(f?1:0),2,2,'#ffcf5a');R(c,x,y-8-(f?1:0),1,1,'#fff2b0')}}
+  for(let i=0;i<6;i++)disc(c,20+i*24,96,8,'#08070a')},
+chart(c,t){R(c,0,0,W,H,'#efe8d6');for(let y=12;y<84;y+=8)R(c,24,y,112,1,'#ddd4c0');R(c,30,84,100,1,'#333');
+  const g=Math.min(1,(t%80)/30);const h1=Math.round(59*g),h2=Math.round(57*g);R(c,46,84-h1,20,h1,'#3a6a9a');R(c,94,84-h2,20,h2,'#8a6a4a');R(c,46,84-h1,20,1,'#6a9aca');R(c,94,84-h2,20,1,'#b8946e')},
+oil(c,t){sky(c,['#3a2a3a','#7a4a4a','#c87a5a','#e8aa6a'],60);R(c,0,60,W,36,'#5a5450');
+  bld(c,20,56,80,4,10,'#d8d4cc','#b0aca4','#e8e4dc');R(c,26,56,2,20,'#9a968e');R(c,90,56,2,20,'#9a968e');R(c,50,64,8,14,'#c0403a');R(c,52,66,4,3,'#f6f3ea');
+  R(c,112,20,36,26,'#1a1a1a');R(c,114,22,32,22,'#2a2a20');let px=116,py=40;for(let k=0;k<14;k++){px+=2;py-=k%3?1:0;R(c,px,py,2,2,'#ff4a3a')}
+  const bar=(x,y)=>{R(c,x,y-14,12,14,'#2a2a2a');R(c,x,y-11,12,1,'#555');R(c,x,y-5,12,1,'#555');R(c,x+1,y-15,10,1,'#444');R(c,x+2,y-14,2,14,'#3a3a3a')};
+  bar(14,94);bar(28,94);bar(21,80);bar(124,94);bar(138,94);
+  for(let i=0;i<4;i++){const x=60+i*12;R(c,x,82,10,4,['#d8403a','#2f6db0','#e8e8e8','#f0c040'][i]);R(c,x+1,86,2,1,'#111');R(c,x+7,86,2,1,'#111')}},
+sitin(c,t){sky(c,['#7a8a9a','#9aa8b4','#b8c0c6'],80);bld(c,20,80,108,56,12,'#c8bca6','#a89c86','#ddd2bc');
+  for(let wy=30;wy<76;wy+=9)for(let wx=26;wx<122;wx+=10){R(c,wx,wy,6,5,'#5a6470');if(hs(wx,wy)>.45){R(c,wx+2,wy+1,2,2,'#e6b88c');R(c,wx+2,wy,2,1,'#1b1b1b');R(c,wx+1,wy+3,4,2,['#e8e4da','#b8434a','#7a9ac8'][(hs(wx,wy,1)*3)|0])}}
+  R(c,56,25,48,10,'#a8282a');R(c,0,80,W,16,'#7a766e');for(let i=0;i<14;i++)man(c,6+i*11,94,{b:'#2a302a',p:'#1a1e1a',h:'#111',helm:'#2a2a2a'})},
+roadblock(c,t){sky(c,['#8a96a2','#a8b2ba','#c2c8cc'],56);for(let x=0;x<W;x++)R(c,x,46-Math.sin(x*.04)*6-Math.sin(x*.13)*2,1,20,'#6a7a62');
+  for(let i=0;i<6;i++)bld(c,4+i*9,56,6,8+hs(i,1)*8,3,'#8a8a90','#6a6a70','#9a9aa0');
+  R(c,0,56,W,40,'#7a8a5a');for(let y=56;y<96;y++){const k=(y-56)/40,hw=4+k*30;R(c,100-hw,y,hw*2,1,'#5a5a60')}
+  for(let i=0;i<10;i++)R(c,72+i*6,74,6,3,i%2?'#e8e8e8':'#c0403a');R(c,72,77,60,1,'#333');
+  tank(c,106,70,G);for(let i=0;i<5;i++)man(c,78+i*10,90,SOLD)},
+share(c,t){sky(c,['#b8cce0','#d0dce6','#ece8de'],60);bld(c,0,60,50,22,10,'#b0a490','#948874','#c8bca6',{win:1});bld(c,108,60,52,26,10,'#b0a490','#948874','#c8bca6',{win:1});
+  R(c,0,60,W,36,'#9a9284');bld(c,50,80,60,6,10,'#8a6a40','#6a4f2e','#a8844f');
+  for(let i=0;i<12;i++)R(c,56+(i%6)*8,68+(i>5?3:0),3,3,'#f6f3ea');disc(c,100,68,4,'#7a8a9a');
+  figC(c,56,92,{b:'#d9c9a3',p:'#5a3e2b',h:'#2a1a10',long:1});figC(c,76,92,{b:'#b8434a',p:'#2a2a33',h:'#2a1a10',long:1});
+  figC(c,122,94,{b:'#efefef',p:'#202028',left:1});figC(c,134,94,{b:'#6d7480',p:'#3d4048',left:1});R(c,118,74,3,3,'#f6f3ea');glow(c,0,0,W,H,.06)},
+camp(c,t){sky(c,['#6a6e74','#82868c','#9a9ea2'],56);R(c,0,56,W,40,'#6a604e');for(let i=0;i<20;i++)R(c,hs(i,1)*W,60+hs(i,2)*36,6,1,'#5a5040');
+  bld(c,20,70,60,12,10,'#8a8a86','#6a6a66','#9a9a96',{win:1,dc:'#3a3a3a'});bld(c,92,64,52,10,10,'#8a8a86','#6a6a66','#9a9a96',{win:1,dc:'#3a3a3a'});
+  R(c,8,24,2,40,'#4a4036');R(c,16,24,2,40,'#4a4036');R(c,4,20,18,6,'#5a5046');const a=Math.sin(t*.06)*.5;glow(c,12+a*20,26,8,30,.08,'230,235,255');
+  for(let x=0;x<W;x+=16)R(c,x,78,1,16,'#3a3a3a');wire(c,82);wire(c,88);wire(c,94)},
+police(c,t){campusBG(c);for(let i=0;i<2;i++){bld(c,20+i*64,82,44,14,10,'#5a6a5a','#4a584a','#6a7a6a');for(let x=24+i*64;x<60+i*64;x+=6)R(c,x,71,4,4,'#1a2230');R(c,22+i*64,82,4,3,'#111');R(c,54+i*64,82,4,3,'#111')}
+  for(let i=0;i<14;i++){const x=4+i*11;man(c,x,95,{b:'#3e4a3e',p:'#2a302a',h:'#222',helm:'#2a2a2a'});R(c,x-2,87,3,7,'#c8d0d8')}},
+dam(c,t){sky(c,['#3a3e4a','#5a5e6a','#7a7e88'],50);for(let i=0;i<8;i++)disc(c,(hs(i,1)*W+t*.2)%W,10+hs(i,2)*16,8,'rgba(40,42,50,.6)');
+  for(let x=0;x<W;x++)R(c,x,34+Math.abs(x-80)*-.2+Math.sin(x*.1)*4+Math.abs(Math.sin(x*.03))*10,1,70,'#3e5240');
+  R(c,30,40,100,14,'#3a6a9a');for(let i=0;i<20;i++)R(c,30+hs(i,3)*96,42+hs(i,4)*10,4,1,'#5a8aba');
+  for(let y=0;y<34;y++)R(c,30+y*.4,54+y,100-y*.8,1,y%6?'#b8b4aa':'#9a968c');R(c,40,52,80,2,'#d8d4ca');
+  if((t>>2)%2)R(c,0,0,W,1,'#fff');R(c,0,88,W,8,'#2e3a30')},
+corridor(c,t){R(c,0,0,W,H,'#1a2224');R(c,64,30,32,30,'#0c1012');R(c,74,38,12,22,'#2a2a2a');
+  for(let y=60;y<96;y++){const k=(y-60)/36,hw=16+k*64;for(let x=80-hw;x<80+hw;x+=4)R(c,x,y,2,1,((x>>2)+(y>>2))%2?'#3a4446':'#2a3234')}
+  for(let y=0;y<30;y++){const k=(30-y)/30,hw=16+k*64;R(c,80-hw,y,hw*2,1,'#141a1c')}
+  for(let i=0;i<3;i++){const x=10+i*16,h=40-i*8;R(c,x,50-h/2,8-i*2,h,'#4a3a2a');const x2=W-18-i*16+i*2;R(c,x2,50-h/2,8-i*2,h,'#4a3a2a')}
+  const f=hs(t>>1,3)>.85;disc(c,80,18,2,f?'#5a5a40':'#fff2b0');R(c,80,0,1,16,'#0a0a0a');if(!f)glow(c,40,10,80,86,.08,'255,240,180')},
+book(c,t){R(c,0,0,W,H,'#2a1f18');R(c,0,50,W,46,'#5a3e26');for(let y=54;y<96;y+=5)R(c,0,y,W,1,'#4e3420');glow(c,20,20,120,70,.08);
+  R(c,38,80,84,3,'#5a1a1a');R(c,40,48,38,32,'#ece2c6');R(c,80,48,38,32,'#e4d9ba');R(c,78,48,2,32,'#8a7050');
+  for(let y=54;y<76;y+=3){R(c,44,y,30,1,'#9a906e');R(c,84,y,30,1,'#9a906e')}R(c,50,51,18,2,'#5a1a1a');
+  R(c,134,30,2,30,'#1a1a1a');R(c,128,26,14,5,'#c0a060')},
+bookchain(c,t){S.book(c,t);for(let k=0;k<22;k++){R(c,34+k*4,42+k*1.8,3,2,'#a8a8a8');R(c,35+k*4,42+k*1.8,1,2,'#5a5a5a');R(c,34+k*4,82-k*1.8,3,2,'#a8a8a8');R(c,35+k*4,82-k*1.8,1,2,'#5a5a5a')}
+  R(c,74,60,12,10,'#b08a3a');R(c,76,56,8,4,'#8a8a8a');R(c,78,57,4,3,'#2a1f18');R(c,79,63,2,3,'#3a2a10')},
+home:room({win:[100,8,44,32],draw:(c,t)=>{bld(c,58,90,30,5,10,'#5a4128','#4a3420','#6a5034');figB(c,112,94,{h:'#d0d0d0',b:'#6a5a4a',p:'#3a3a3a',left:1});figB(c,34,94,{b:'#e8e4da',p:'#2a2a3a'})}}),
+hair:room({wall:'#7a6e5a',win:[14,8,40,30],draw:(c,t)=>{figB(c,58,94,{b:'#e8e4da',p:'#2a2a3a',tie:'#7a2a2a'});figB(c,100,94,{kid:1,long:1,b:'#d84a3a',p:'#3a4a8a',left:1})}}),
+tv:room({wall:'#4a4256',night:1,win:[12,10,32,24],floor:'#3a3028',draw:(c,t)=>{big(c,100,84,()=>tvset(c,0,0,t));figB(c,20,100,{h:'#d0d0d0',b:'#6a5a4a',p:'#3a3a3a',back:1});figB(c,46,100,{b:'#e8e4da',p:'#2a2a3a',back:1});figB(c,72,100,{kid:1,b:'#3a6a9a',p:'#2a2a3a',back:1})}}),
+phone:room({wall:'#3a3e52',night:1,win:[96,10,44,30],floor:'#2a2a36',draw:(c,t)=>{bld(c,20,92,28,20,6,'#5a4128','#4a3420','#6a5034');R(c,26,66,14,5,'#111');R(c,28,63,10,3,'#222');figB(c,62,94,{b:'#d8d6cf',p:'#2a2a33',left:1});R(c,61,46,3,8,'#111');for(let i=0;i<10;i++)R(c,40+i*2,68-Math.sin(i)*2,1,1,'#333')}}),
+oldbook:room({wall:'#6a5640',win:[110,12,34,28],draw:(c,t)=>{bld(c,10,92,34,26,8,'#5a3a22','#46301c','#6a4a2c');for(let y=72;y<92;y+=9)R(c,12,y,30,1,'#3a2414');R(c,26,75,4,1,'#c9a24f');
+  figB(c,64,94,{h:'#d0d0d0',b:'#6a5a4a',p:'#3a3a3a',left:1});R(c,52,62,14,10,'#7a2a2a');R(c,54,64,1,6,'#c9a24f');figB(c,108,94,{b:'#e8e4da',p:'#2a2a3a',left:1})}}),
+handover:room({wall:'#6a5a48',win:[16,12,36,28],draw:(c,t)=>{figB(c,52,94,{b:'#3a3a48',p:'#24242e',tie:'#7a2a2a'});figB(c,94,94,{b:'#e8e4da',p:'#2a3a6a',left:1});R(c,72,62,14,9,'#7a2a2a');R(c,74,64,1,5,'#c9a24f');glow(c,56,46,48,34,.14)}}),
+fatherson(c,t){S.june(c,t);figB(c,56,100,{b:'#3a3a48',p:'#24242e',h:'#111',back:1});figB(c,86,100,{kid:1,b:'#e8e4da',p:'#2a3a6a',h:'#111',back:1})}
+};
+window.SCENES=S;window.SW=W;window.SH=H;
+})();
+
+</script>
+<script>
+{
+const S=window.SCENES,W=window.SW,H=window.SH;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+// parse manuscript
+const PG=[],TOC=[];
+{let vol=null,ch=null,pg=null,pn=null;
+for(const raw of window.STORY.split('\n')){const l=raw.trim();if(!l)continue;
+  if(l.startsWith('# ')){const[n,t,sub,s]=l.slice(2).split('|');vol={n,t,sub,s};PG.push({k:'cover',vol});TOC.push({vol:1,t,sub,i:PG.length-1});ch=null;pg=null;continue}
+  if(l.startsWith('@ ')){const[n,t,per]=l.slice(2).split('|');ch={n,t,per};PG.push({k:'chap',ch,vol});TOC.push({n,t,per,i:PG.length-1});pg=null;continue}
+  if(l.startsWith('== ')){const a=l.slice(3).trim();if(a.startsWith(':')){pg={k:a===':end'?'end':'text',ch,vol,lines:[]};PG.push(pg)}else{const[s,tag]=a.split('|');pn={s,tag,lines:[],sg:[]};pg={k:'pn',ch,vol,p:[pn]};PG.push(pg)}continue}
+  if(l.startsWith('= ')){const[s,tag]=l.slice(2).split('|');pn={s,tag,lines:[],sg:[]};pg.p.push(pn);continue}
+  if(pg&&(pg.k==='text'||pg.k==='end')){pg.lines.push(l);continue}
+  if(l.startsWith('^ ')){const[x,y,t,k]=l.slice(2).split(',');pn.sg.push({x:+x,y:+y,t,k:k||''});continue}
+  if(pn)pn.lines.push(l)}}
+const N=PG.length;
+const chLabel=ch=>ch?(ch.n==='E'?'에필로그':ch.n==='S'?'부록':`제${ch.n}장`):'';
+function txHTML(lines){let out='',buf=[];const flush=()=>{if(buf.length){out+=`<div class="cap">${buf.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;buf=[]}};
+  for(const l of lines){const b=l.slice(1).trim();
+    if(l[0]==='!'){flush();out+=`<div class="cap big">${esc(b)}</div>`}
+    else if(l[0]==='"'){flush();out+=`<div class="bub me">“${esc(b)}”</div>`}
+    else if(l[0]==='>'){flush();out+=`<div class="bub ot">“${esc(b)}”</div>`}
+    else buf.push(l)}
+  flush();return out}
+const art=(s,sg=[])=>`<div class="art"><canvas data-s="${esc(s)}" width="${W}" height="${H}"></canvas>${sg.map(g=>`<div class="sg ${esc(g.k)}" style="left:${g.x/1.6}%;top:${g.y/.96}%">${esc(g.t)}</div>`).join('')}</div>`;
+const panel=p=>`<div class="pn"><div class="ab">${art(p.s,p.sg)}${p.tag?`<div class="tag">${esc(p.tag)}</div>`:''}</div>${p.lines.length?`<div class="tx">${txHTML(p.lines)}</div>`:''}</div>`;
+function textHTML(lines){return lines.map(l=>{
+  if(l.startsWith('### '))return `<h3>${esc(l.slice(4))}</h3>`;
+  if(l.startsWith('## '))return `<h2>${esc(l.slice(3))}</h2>`;
+  if(l.startsWith('- ')){const t=l.slice(2),i=t.indexOf(': ');return i>0?`<div class="row"><b>${esc(t.slice(0,i))}</b><span>${esc(t.slice(i+2))}</span></div>`:`<div class="li">· ${esc(t)}</div>`}
+  if(l.startsWith('· '))return `<div class="li">${esc(l)}</div>`;
+  return `<p>${esc(l)}</p>`}).join('')}
+const folio=(i,d)=>`<div class="folio">${i+1} · ${esc(d.vol?d.vol.t.split(':')[0].trim():'')}${d.ch?' · '+chLabel(d.ch)+' '+esc(d.ch.t):''}</div>`;
+function pageHTML(i,side){
+  if(i==null||i<0||i>=N)return `<div class="page blank"></div>`;
+  const d=PG[i];
+  if(d.k==='cover'){const v=d.vol;return `<div class="page cover" style="--cv:${v.n==='1'?'#6b1c1b':'#1f3d30'}"><div class="cv-top">제${esc(v.n)}권 · ${esc(v.sub)}</div><div class="ab">${art(v.s)}</div><div class="cv-title">${esc(v.t).replace(' : ','<br>')}</div><div class="cv-sub">역사 그래픽 노블</div></div>`}
+  if(d.k==='chap'){const c=d.ch;return `<div class="page chap ${side}"><div class="ch-vol">${esc(d.vol.t)}</div><div class="ch-no">${chLabel(c)}</div><div class="rule"></div><div class="ch-t">${esc(c.t)}</div><div class="ch-s">${esc(c.per)}</div><div class="folio">${i+1}</div></div>`}
+  if(d.k==='end')return `<div class="page end ${side}">${d.lines.map(l=>l==='完'?`<div class="fin">完</div>`:`<p>${esc(l)}</p>`).join('')}</div>`;
+  if(d.k==='text')return `<div class="page text ${side}">${textHTML(d.lines)}${folio(i,d)}</div>`;
+  return `<div class="page ${side}">${d.p.map(panel).join('')}${folio(i,d)}</div>`;
+}
+function fit(root){root.querySelectorAll('.page').forEach(pg=>{let k=1;pg.style.setProperty('--k',k);
+  const over=()=>pg.scrollHeight>pg.clientHeight+1||[...pg.querySelectorAll('.pn')].some(p=>p.scrollHeight>p.clientHeight+1);
+  while(over()&&k>.62){k-=.04;pg.style.setProperty('--k',k)}})}
+
+let T=0,p=0,spread=false,busy=false;
+try{const v=+localStorage.getItem('yeol18-page');if(v>0&&v<N)p=v}catch(e){}
+const book=document.getElementById('book'),ind=document.getElementById('ind'),prog=document.querySelector('#prog i'),bp=document.getElementById('prev'),bn=document.getElementById('next');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sOf=q=>Math.floor((q+1)/2),pair=s=>s===0?[null,0]:[2*s-1,2*s<N?2*s:null],maxS=Math.ceil((N-1)/2);
+function drawAll(){document.querySelectorAll('canvas[data-s]').forEach(cv=>{const f=S[cv.dataset.s];if(!f)return;const c=cv.getContext('2d');c.clearRect(0,0,W,H);f(c,T)})}
+function layout(){spread=innerWidth>innerHeight&&innerWidth>=560;
+  document.body.classList.toggle('spread',spread);document.body.classList.toggle('single',!spread);render()}
+const slot=(html,left)=>`<div class="slot" style="left:${left?'var(--pw)':'0'}">${html}</div>`;
+function status(){const vis=spread?pair(sOf(p)).filter(x=>x!=null):[p];
+  bp.disabled=p<=0;bn.disabled=spread?sOf(p)>=maxS:p>=N-1;
+  ind.textContent=`${vis.map(x=>x+1).join('–')} / ${N}`;prog.style.width=(vis[vis.length-1]+1)/N*100+'%';
+  try{localStorage.setItem('yeol18-page',p)}catch(e){}}
+function render(){
+  if(spread){const[L,Rr]=pair(sOf(p));book.innerHTML=slot(pageHTML(L,'L'),0)+slot(pageHTML(Rr,'R'),1)}
+  else book.innerHTML=slot(pageHTML(p,'R'),0);
+  fit(book);status();drawAll()}
+function leaf(front,back,left,origin,from){const d=document.createElement('div');d.className='leaf';d.style.left=left?'var(--pw)':'0';d.style.transformOrigin=origin;d.style.transform=from;
+  d.innerHTML=`<div class="face">${front}</div><div class="face bk">${back}</div>`;return d}
+function flip(dir){
+  if(busy)return;let np,el;
+  if(spread){const s=sOf(p),ns=s+dir;if(ns<0||ns>maxS)return;const[L,Rr]=pair(s),[nL,nR]=pair(ns);np=ns===0?0:2*ns-1;
+    if(dir>0){book.innerHTML=slot(pageHTML(L,'L'),0)+slot(pageHTML(nR,'R'),1);el=leaf(pageHTML(Rr,'R'),pageHTML(nL,'L'),1,'left center','rotateY(0deg)');book.append(el);fit(book);go(el,'rotateY(-180deg)')}
+    else{book.innerHTML=slot(pageHTML(nL,'L'),0)+slot(pageHTML(Rr,'R'),1);el=leaf(pageHTML(L,'L'),pageHTML(nR,'R'),0,'right center','rotateY(0deg)');book.append(el);fit(book);go(el,'rotateY(180deg)')}}
+  else{np=p+dir;if(np<0||np>=N)return;
+    if(dir>0){book.innerHTML=slot(pageHTML(np,'R'),0);el=leaf(pageHTML(p,'R'),'<div class="page"></div>',0,'left center','rotateY(0deg)');book.append(el);fit(book);go(el,'rotateY(-100deg)',0)}
+    else{book.innerHTML=slot(pageHTML(p,'R'),0);el=leaf(pageHTML(np,'R'),'<div class="page"></div>',0,'left center','rotateY(-100deg)');el.style.opacity=0;book.append(el);fit(book);go(el,'rotateY(0deg)',1)}}
+  p=np;drawAll()}
+function go(el,to,op){busy=true;el.getBoundingClientRect();requestAnimationFrame(()=>{el.style.transform=to;if(op!==undefined)el.style.opacity=op});
+  setTimeout(()=>{busy=false;render()},reduce?0:740)}
+function jump(i){p=spread?(i===0?0:(i%2?i:i-1)):i;render()}
+bp.addEventListener('click',()=>flip(-1));bn.addEventListener('click',()=>flip(1));
+addEventListener('keydown',e=>{if(toc.classList.contains('on')){if(e.key==='Escape')toc.classList.remove('on');return}if(e.key==='ArrowRight'||e.key===' ')flip(1);if(e.key==='ArrowLeft')flip(-1)});
+let x0=null;
+book.addEventListener('pointerdown',e=>{x0=e.clientX});
+book.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;
+  if(Math.abs(dx)>40)flip(dx<0?1:-1);else{const r=book.getBoundingClientRect();flip(e.clientX>r.left+r.width/2?1:-1)}});
+// table of contents
+const toc=document.getElementById('toc'),tocl=document.getElementById('tocl');
+tocl.innerHTML=TOC.map(e=>e.vol?`<h3>${esc(e.t)} <small>(${esc(e.sub)})</small></h3><a data-i="${e.i}"><span>표지</span>${esc(e.t)}<em>${e.i+1}쪽</em></a>`:`<a data-i="${e.i}"><span>${chLabel(e)}</span>${esc(e.t)}<em>${esc(e.per)} · ${e.i+1}쪽</em></a>`).join('');
+tocl.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;toc.classList.remove('on');jump(+a.dataset.i)});
+document.getElementById('tocb').addEventListener('click',()=>toc.classList.add('on'));
+document.getElementById('tocx').addEventListener('click',()=>toc.classList.remove('on'));
+toc.addEventListener('click',e=>{if(e.target===toc)toc.classList.remove('on')});
+addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
+// 전체 화면: 브라우저 상단 UI를 숨기고 책이 화면 전체를 차지; 조작 바는 떠 있다가 자동으로 숨음
+const fsb=document.getElementById('fsb'),bar=document.querySelector('.bar');let hideT=0;
+const peek=()=>{bar.classList.remove('hide');clearTimeout(hideT);if(document.body.classList.contains('imm'))hideT=setTimeout(()=>bar.classList.add('hide'),2600)};
+function setImm(on){document.body.classList.toggle('imm',on);fsb.textContent=on?'창 모드':'전체화면';peek();layout()}
+fsb.addEventListener('click',async()=>{const on=!document.body.classList.contains('imm');
+  try{if(on&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+  setImm(on)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('imm'))setImm(false)});
+addEventListener('pointerdown',peek);addEventListener('pointermove',e=>{if(e.pointerType==='mouse')peek()});
+layout();
+document.fonts&&document.fonts.ready.then(()=>{fit(book);drawAll()});
+if(!reduce)setInterval(()=>{T++;drawAll()},110);
+}
+</script>
+</body>
+</html>
